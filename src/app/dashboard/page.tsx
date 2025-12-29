@@ -1,68 +1,75 @@
 "use client"
 
 import {
-  Activity,
-  ShieldCheck,
-  User,
-  CreditCard,
-  AlertTriangle,
-  CheckCircle2,
+  Book,
+  Flame,
+  Zap,
+  Target,
+  LineChart,
+  PieChart,
+  Calendar,
+  CheckCircle,
+  PlusCircle,
+  BookOpen,
+  BarChart,
+  BedDouble,
+  Cog,
 } from "lucide-react"
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
 import { DashboardHeader } from "@/components/dashboard-header"
 import { useUser } from "@/firebase"
 import { redirect } from "next/navigation"
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
-import { Badge } from "@/components/ui/badge"
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { StudyCard, QuickActionButton } from "@/components/dashboard-components"
+import {
+  ResponsiveContainer,
+  LineChart as RechartsLineChart,
+  CartesianGrid,
+  XAxis,
+  YAxis,
+  Tooltip,
+  Legend,
+  Line,
+  PieChart as RechartsPieChart,
+  Pie,
+  Cell,
+} from "recharts"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 
-const securityEvents = [
-  {
-    event: "Successful Login",
-    device: "Chrome on Windows 11",
-    location: "New York, USA",
-    time: "5 minutes ago",
-    status: "Success",
-  },
-  {
-    event: "Password Change",
-    device: "Safari on macOS",
-    location: "London, UK",
-    time: "2 days ago",
-    status: "Success",
-  },
-  {
-    event: "Failed Login Attempt",
-    device: "Unknown Browser",
-    location: "Moscow, Russia",
-    time: "3 days ago",
-    status: "Alert",
-  },
-  {
-    event: "2FA Enabled",
-    device: "Chrome on Android",
-    location: "New York, USA",
-    time: "1 week ago",
-    status: "Success",
-  },
+const studyData = [
+  { name: "Mon", hours: 2 },
+  { name: "Tue", hours: 3 },
+  { name: "Wed", hours: 4 },
+  { name: "Thu", hours: 3.5 },
+  { name: "Fri", hours: 5 },
+  { name: "Sat", hours: 7 },
+  { name: "Sun", hours: 6 },
 ]
+
+const subjectAllocation = [
+  { name: "Physics", value: 40 },
+  { name: "Chemistry", value: 30 },
+  { name: "Math", value: 30 },
+]
+
+const COLORS = ["#0088FE", "#00C49F", "#FFBB28"]
+
+const exams = {
+  JEE: ["Physics", "Chemistry", "Math"],
+  NEET: ["Physics", "Chemistry", "Biology"],
+  SSC: ["English", "Math", "Science", "Social"],
+}
 
 export default function DashboardPage() {
   const { user, loading } = useUser()
+  const [exam, setExam] = useState("JEE")
 
   useEffect(() => {
     if (!loading && !user) {
@@ -72,7 +79,7 @@ export default function DashboardPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen w-full flex-col items-center justify-center bg-muted/40">
+      <div className="flex min-h-screen w-full flex-col items-center justify-center bg-background">
         <p>Loading...</p>
       </div>
     )
@@ -82,119 +89,129 @@ export default function DashboardPage() {
     return null
   }
 
+  const subjects = exams[exam as keyof typeof exams]
+
   return (
-    <div className="flex min-h-screen w-full flex-col bg-muted/40">
-      <DashboardHeader />
+    <div className="flex min-h-screen w-full flex-col bg-background">
+      <DashboardHeader exam={exam} onExamChange={setExam} />
       <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
-        <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-4">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">
-                Security Score
-              </CardTitle>
-              <ShieldCheck className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-primary">98%</div>
-              <p className="text-xs text-muted-foreground">
-                Excellent protection level
-              </p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">
-                Recent Activity
-              </CardTitle>
-              <Activity className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">+3</div>
-              <p className="text-xs text-muted-foreground">
-                New events this week
-              </p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">
-                Active Devices
-              </CardTitle>
-              <CreditCard className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">2</div>
-              <p className="text-xs text-muted-foreground">Currently logged in</p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Profile</CardTitle>
-              <User className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">Verified</div>
-              <p className="text-xs text-muted-foreground">Account status</p>
-            </CardContent>
-          </Card>
+        {/* Row 1: Progress Cards */}
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+          {subjects.map((subject, index) => (
+            <StudyCard
+              key={subject}
+              title={subject}
+              progress={45 + index * 10}
+              icon={<Book className="h-4 w-4 text-muted-foreground" />}
+              footerText="Syllabus Coverage"
+            />
+          ))}
+          <StudyCard
+            title="Sleep Tracker"
+            value="6.8h"
+            footerText="Avg vs 7h Goal"
+            icon={<BedDouble className="h-4 w-4 text-muted-foreground" />}
+          />
+          <StudyCard
+            title="Mock Scores"
+            value="78%"
+            footerText="Trending Up"
+            icon={<Target className="h-4 w-4 text-muted-foreground" />}
+          />
+          <StudyCard
+            title="Streak"
+            value="5 Days"
+            footerText="Keep it up!"
+            icon={<Flame className="h-4 w-4 text-muted-foreground" />}
+          />
         </div>
-        <div>
+
+        {/* Row 2: Quick Log Buttons */}
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
+          <QuickActionButton
+            label="Log Slot"
+            icon={<CheckCircle className="h-6 w-6" />}
+          />
+          <QuickActionButton
+            label="Practice"
+            icon={<Zap className="h-6 w-6" />}
+          />
+          <QuickActionButton
+            label="Add Notes"
+            icon={<PlusCircle className="h-6 w-6" />}
+          />
+          <QuickActionButton
+            label="Mock Test"
+            icon={<BookOpen className="h-6 w-6" />}
+          />
+          <QuickActionButton
+            label="Log Habits"
+            icon={<BedDouble className="h-6 w-6" />}
+          />
+          <QuickActionButton
+            label="Settings"
+            icon={<Cog className="h-6 w-6" />}
+          />
+        </div>
+
+        {/* Row 3: Live Analytics */}
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <Card className="lg:col-span-2">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <LineChart className="h-5 w-5" /> Study Hours Trend
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ResponsiveContainer width="100%" height={300}>
+                <RechartsLineChart data={studyData}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="name" />
+                  <YAxis />
+                  <Tooltip />
+                  <Legend />
+                  <Line
+                    type="monotone"
+                    dataKey="hours"
+                    stroke="hsl(var(--primary))"
+                    strokeWidth={2}
+                    activeDot={{ r: 8 }}
+                  />
+                </RechartsLineChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
           <Card>
             <CardHeader>
-              <CardTitle>Recent Security Activity</CardTitle>
-              <CardDescription>
-                A log of recent security events on your account.
-              </CardDescription>
+              <CardTitle className="flex items-center gap-2">
+                <PieChart className="h-5 w-5" /> Subject Allocation
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Event</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className="hidden md:table-cell">
-                      Device
-                    </TableHead>
-                    <TableHead className="hidden md:table-cell">
-                      Location
-                    </TableHead>
-                    <TableHead className="text-right">Time</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {securityEvents.map((event, index) => (
-                    <TableRow key={index}>
-                      <TableCell>
-                        <div className="font-medium">{event.event}</div>
-                      </TableCell>
-                      <TableCell>
-                        <Badge
-                          variant={
-                            event.status === "Success"
-                              ? "default"
-                              : "destructive"
-                          }
-                          className="text-xs"
-                        >
-                          {event.status === "Success" ? (
-                            <CheckCircle2 className="mr-1 h-3 w-3" />
-                          ) : (
-                            <AlertTriangle className="mr-1 h-3 w-3" />
-                          )}
-                          {event.status}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="hidden md:table-cell">
-                        {event.device}
-                      </TableCell>
-                      <TableCell className="hidden md:table-cell">
-                        {event.location}
-                      </TableCell>
-                      <TableCell className="text-right">{event.time}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+              <ResponsiveContainer width="100%" height={300}>
+                <RechartsPieChart>
+                  <Pie
+                    data={subjectAllocation}
+                    cx="50%"
+                    cy="50%"
+                    labelLine={false}
+                    outerRadius={80}
+                    fill="#8884d8"
+                    dataKey="value"
+                    label={({ name, percent }) =>
+                      `${name} ${(percent * 100).toFixed(0)}%`
+                    }
+                  >
+                    {subjectAllocation.map((entry, index) => (
+                      <Cell
+                        key={`cell-${index}`}
+                        fill={COLORS[index % COLORS.length]}
+                      />
+                    ))}
+                  </Pie>
+                  <Tooltip />
+                </RechartsPieChart>
+              </ResponsiveContainer>
             </CardContent>
           </Card>
         </div>

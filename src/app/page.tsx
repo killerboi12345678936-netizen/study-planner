@@ -13,18 +13,23 @@ import {
 } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { login } from "@/app/actions"
-import { useSearchParams } from "next/navigation"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { useEffect, useState } from "react"
+import { useSearchParams, useRouter } from "next/navigation"
+import { Alert, AlertDescription } from "@/components/ui/alert"
+import { useEffect, useState, FormEvent } from "react"
+import { useAuth } from "@/firebase"
+import { signInWithEmailAndPassword } from "firebase/auth"
 
 export default function LoginPage() {
   const searchParams = useSearchParams()
+  const router = useRouter()
+  const auth = useAuth()
   const error = searchParams.get("error")
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
 
   useEffect(() => {
-    if (error === "invalid-credential") {
+    if (error === "auth/invalid-credential") {
       setErrorMessage("Invalid email or password. Please try again.")
     } else if (error) {
       setErrorMessage("An unknown error occurred. Please try again.")
@@ -33,6 +38,27 @@ export default function LoginPage() {
     }
   }, [error])
 
+  const handleLogin = async (e: FormEvent) => {
+    e.preventDefault()
+    setErrorMessage(null)
+
+    if (!email || !password) {
+      setErrorMessage("Please enter both email and password.")
+      return
+    }
+
+    try {
+      await signInWithEmailAndPassword(auth, email, password)
+      router.push("/dashboard")
+    } catch (e: any) {
+      if (e.code === "auth/invalid-credential") {
+        setErrorMessage("Invalid email or password. Please try again.")
+      } else {
+        console.error(e)
+        setErrorMessage("An unknown error occurred. Please try again.")
+      }
+    }
+  }
 
   return (
     <main className="flex min-h-screen items-center justify-center p-4">
@@ -50,19 +76,19 @@ export default function LoginPage() {
               <AlertDescription>{errorMessage}</AlertDescription>
             </Alert>
           )}
-          <form action={login} className="space-y-4">
+          <form onSubmit={handleLogin} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input id="email" name="email" type="email" placeholder="user@example.com" required className="pl-10" />
+                <Input id="email" name="email" type="email" placeholder="user@example.com" required className="pl-10" value={email} onChange={(e) => setEmail(e.target.value)} />
               </div>
             </div>
             <div className="space-y-2">
               <Label htmlFor="password">Password</Label>
               <div className="relative">
                 <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input id="password" name="password" type="password" required className="pl-10" />
+                <Input id="password" name="password" type="password" required className="pl-10" value={password} onChange={(e) => setPassword(e.target.value)} />
               </div>
             </div>
             <Button type="submit" className="w-full bg-primary hover:bg-primary/90">

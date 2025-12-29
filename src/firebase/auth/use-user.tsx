@@ -3,15 +3,16 @@
 import { User, onAuthStateChanged } from 'firebase/auth';
 import { useEffect, useState } from 'react';
 
-import { useAuth } from '../provider';
+import { useAuth as useFirebaseAuth } from '../provider';
 
 export function useUser() {
-  const auth = useAuth();
+  const auth = useFirebaseAuth();
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!auth) {
+      setLoading(false);
       return;
     }
     const unsubscribe = onAuthStateChanged(auth, (user) => {
@@ -22,4 +23,8 @@ export function useUser() {
   }, [auth]);
 
   return { user, loading };
+}
+
+export function useAuth() {
+    return useFirebaseAuth();
 }

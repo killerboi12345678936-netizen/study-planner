@@ -2,12 +2,21 @@
 
 import { LogOut, Shield } from "lucide-react"
 
-import { logout } from "@/app/actions"
 import { Button } from "@/components/ui/button"
-import { useUser } from "@/firebase/auth/use-user"
+import { useAuth, useUser } from "@/firebase/auth/use-user"
+import { useRouter } from "next/navigation"
 
 export function DashboardHeader() {
   const { user } = useUser()
+  const auth = useAuth()
+  const router = useRouter()
+
+  const handleLogout = async () => {
+    if (auth) {
+      await auth.signOut()
+      router.push("/")
+    }
+  }
 
   return (
     <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -22,12 +31,10 @@ export function DashboardHeader() {
           <p className="hidden text-sm text-muted-foreground sm:block">
             {user ? `Welcome, ${user.email}` : ""}
           </p>
-          <form action={logout}>
-            <Button variant="outline" size="sm">
-              <LogOut className="mr-2 h-4 w-4" />
-              Logout
-            </Button>
-          </form>
+          <Button variant="outline" size="sm" onClick={handleLogout}>
+            <LogOut className="mr-2 h-4 w-4" />
+            Logout
+          </Button>
         </div>
       </div>
     </header>

@@ -27,6 +27,14 @@ import {
 } from "@/components/ui/table"
 import { useDashboardState, exams } from "@/hooks/use-dashboard-state"
 import { generatePlan, type PlannerOutput } from "@/ai/flows/planner"
+import { Textarea } from "@/components/ui/textarea"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 
 const formSchema = z.object({
   subjects: z.array(
@@ -39,9 +47,24 @@ const formSchema = z.object({
         .default(70),
     })
   ),
+  schoolHours: z.object({
+    start: z.string().min(1, "Required"),
+    end: z.string().min(1, "Required"),
+  }),
+  syllabus: z
+    .string()
+    .min(50, "Please provide a reasonably detailed syllabus."),
 })
 
 type FormData = z.infer<typeof formSchema>
+
+const timeOptions = Array.from({ length: 18 }, (_, i) => {
+    const hour = i + 6; // 6am to 11pm
+    const displayHour = hour % 12 === 0 ? 12 : hour % 12;
+    const period = hour < 12 ? 'AM' : 'PM';
+    return `${displayHour}:00 ${period}`;
+});
+
 
 export default function PlannerPage() {
   const exam = useDashboardState((state) => state.exam)
@@ -56,6 +79,11 @@ export default function PlannerPage() {
         name: subject,
         grade: 70,
       })),
+      schoolHours: {
+        start: "9:00 AM",
+        end: "4:00 PM",
+      },
+      syllabus: "",
     },
   })
 
@@ -80,39 +108,101 @@ export default function PlannerPage() {
 
   return (
     <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-5">
         <FormProvider {...methods}>
-          <form onSubmit={methods.handleSubmit(onSubmit)}>
+          <form
+            onSubmit={methods.handleSubmit(onSubmit)}
+            className="lg:col-span-2"
+          >
             <Card>
               <CardHeader>
                 <CardTitle>Personalize Your Study Plan</CardTitle>
                 <CardDescription>
-                  Enter your most recent exam scores (out of 100) for each
-                  subject. Our AI will identify your weak areas and generate a
-                  custom timetable.
+                  Enter your details, and our AI will generate a custom
+                  syllabus-oriented timetable for you.
                 </CardDescription>
               </CardHeader>
-              <CardContent className="space-y-4">
-                {fields.map((field, index) => (
-                  <div key={field.id} className="grid grid-cols-2 gap-4 items-center">
-                    <Label htmlFor={`subjects.${index}.grade`} className="text-right">
-                      {field.name}
-                    </Label>
-                    <Input
-                      id={`subjects.${index}.grade`}
-                      type="number"
-                      max={100}
-                      min={0}
-                      {...methods.register(`subjects.${index}.grade`)}
-                      className="w-full"
-                    />
-                    {methods.formState.errors.subjects?.[index]?.grade && (
-                      <p className="text-red-500 text-sm col-span-2 text-right">
-                        {methods.formState.errors.subjects[index]?.grade?.message}
-                      </p>
-                    )}
-                  </div>
-                ))}
+              <CardContent className="space-y-6">
+                {/* Grades Section */}
+                <div className="space-y-4 rounded-md border p-4">
+                  <h3 className="font-semibold">1. Recent Grades</h3>
+                  {fields.map((field, index) => (
+                    <div
+                      key={field.id}
+                      className="grid grid-cols-3 items-center gap-4"
+                    >
+                      <Label
+                        htmlFor={`subjects.${index}.grade`}
+                        className="text-right"
+                      >
+                        {field.name}
+                      </Label>
+                      <div className="col-span-2">
+                        <Input
+                          id={`subjects.${index}.grade`}
+                          type="number"
+                          max={100}
+                          min={0}
+                          {...methods.register(`subjects.${index}.grade`)}
+                          className="w-full"
+                        />
+                        {methods.formState.errors.subjects?.[index]
+                          ?.grade && (
+                          <p className="mt-1 text-right text-sm text-red-500">
+                            {
+                              methods.formState.errors.subjects[index]
+                                ?.grade?.message
+                            }
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* School Hours Section */}
+                <div className="space-y-4 rounded-md border p-4">
+                   <h3 className="font-semibold">2. School/College Hours</h3>
+                   <div className="grid grid-cols-2 gap-4">
+                       <div>
+                           <Label>Start Time</Label>
+                            <Select onValueChange={(value) => methods.setValue('schoolHours.start', value)} defaultValue={methods.getValues('schoolHours.start')}>
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Start Time" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {timeOptions.map(time => <SelectItem key={'start-'+time} value={time}>{time}</SelectItem>)}
+                                </SelectContent>
+                            </Select>
+                       </div>
+                        <div>
+                           <Label>End Time</Label>
+                            <Select onValueChange={(value) => methods.setValue('schoolHours.end', value)} defaultValue={methods.getValues('schoolHours.end')}>
+                                <SelectTrigger>
+                                    <SelectValue placeholder="End Time" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {timeOptions.map(time => <SelectItem key={'end-'+time} value={time}>{time}</SelectItem>)}
+                                </SelectContent>
+                            </Select>
+                       </div>
+                   </div>
+                </div>
+
+                {/* Syllabus Section */}
+                <div className="space-y-2 rounded-md border p-4">
+                  <h3 className="font-semibold">3. Exam Syllabus</h3>
+                  <Textarea
+                    placeholder="Paste your full exam syllabus here. The more detail, the better the plan."
+                    {...methods.register("syllabus")}
+                    className="h-32"
+                  />
+                  {methods.formState.errors.syllabus && (
+                    <p className="text-sm text-red-500">
+                      {methods.formState.errors.syllabus.message}
+                    </p>
+                  )}
+                </div>
               </CardContent>
               <CardFooter>
                 <Button type="submit" disabled={isLoading} className="w-full">
@@ -121,65 +211,72 @@ export default function PlannerPage() {
                   ) : (
                     <Wand2 className="mr-2 h-4 w-4" />
                   )}
-                  Generate Plan
+                  Generate Detailed Plan
                 </Button>
               </CardFooter>
             </Card>
           </form>
         </FormProvider>
-        <Card>
-          <CardHeader>
-            <CardTitle>Your AI-Generated Timetable</CardTitle>
-            <CardDescription>
-              Here is your personalized weekly study schedule. It prioritizes
-              your weaker subjects.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {isLoading && (
-              <div className="flex justify-center items-center h-48">
-                <Loader2 className="h-8 w-8 animate-spin text-primary" />
-              </div>
-            )}
-            {plan && (
-              <div className="space-y-4">
-                <div>
-                  <h3 className="font-semibold mb-2">Weakest Subjects:</h3>
-                  <p className="text-sm text-muted-foreground">
-                    {plan.weakestSubjects.join(", ")}
+        <div className="lg:col-span-3">
+          <Card className="h-full">
+            <CardHeader>
+              <CardTitle>Your AI-Generated Timetable</CardTitle>
+              <CardDescription>
+                A detailed, topic-specific weekly schedule that prioritizes your
+                weaker subjects and works around your school hours.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {isLoading && (
+                <div className="flex h-96 items-center justify-center">
+                  <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                </div>
+              )}
+              {plan && (
+                <div className="space-y-4">
+                  <div>
+                    <h3 className="font-semibold mb-2">
+                      Priority Subjects to Focus On:
+                    </h3>
+                    <p className="text-sm text-muted-foreground">
+                      {plan.weakestSubjects.join(", ")}
+                    </p>
+                  </div>
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Day</TableHead>
+                        <TableHead>Morning</TableHead>
+                        <TableHead>Afternoon</TableHead>
+                        <TableHead>Evening</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {Object.entries(plan.timetable).map(([day, slots]) => (
+                        <TableRow key={day}>
+                          <TableCell className="font-medium capitalize">
+                            {day}
+                          </TableCell>
+                          <TableCell>{slots.morning || "---"}</TableCell>
+                          <TableCell>{slots.afternoon || "---"}</TableCell>
+                          <TableCell>{slots.evening || "---"}</TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              )}
+              {!plan && !isLoading && (
+                <div className="flex h-96 flex-col items-center justify-center rounded-lg bg-muted/50 text-center">
+                  <p className="text-muted-foreground">
+                    Your personalized, syllabus-aware timetable will appear
+                    here.
                   </p>
                 </div>
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Day</TableHead>
-                      <TableHead>Morning (9am-12pm)</TableHead>
-                      <TableHead>Afternoon (2pm-5pm)</TableHead>
-                      <TableHead>Evening (7pm-9pm)</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {Object.entries(plan.timetable).map(([day, slots]) => (
-                      <TableRow key={day}>
-                        <TableCell className="font-medium capitalize">{day}</TableCell>
-                        <TableCell>{slots.morning || "Break"}</TableCell>
-                        <TableCell>{slots.afternoon || "Break"}</TableCell>
-                        <TableCell>{slots.evening || "Break"}</TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-            )}
-            {!plan && !isLoading && (
-              <div className="flex flex-col items-center justify-center h-48 text-center bg-muted/50 rounded-lg">
-                <p className="text-muted-foreground">
-                  Your personalized timetable will appear here.
-                </p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+              )}
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </main>
   )

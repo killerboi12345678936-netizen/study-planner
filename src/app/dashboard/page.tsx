@@ -36,7 +36,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 
 import { StudyCard, QuickActionButton } from "@/components/dashboard-components"
-import { exams, useDashboardState } from "@/hooks/use-dashboard-state.tsx"
+import { exams, useDashboardState } from "@/hooks/use-dashboard-state"
 import { useSidebar } from "@/components/ui/sidebar"
 
 const studyData = [
@@ -85,13 +85,6 @@ export default function DashboardPage() {
   return (
     <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
       <div className="flex items-center gap-4 md:hidden">
-        <Button
-          variant="outline"
-          size="icon"
-          onClick={() => setOpenMobile(true)}
-        >
-          <Menu className="h-4 w-4" />
-        </Button>
         <h1 className="text-lg font-semibold">
           Welcome, {user?.displayName || user?.email?.split("@")[0] || "Student"}
           !

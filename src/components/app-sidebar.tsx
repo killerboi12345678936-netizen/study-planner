@@ -18,14 +18,13 @@ import {
 } from "@/components/ui/select"
 import {
   Home,
-  BookCopy,
   Target,
-  Settings,
   Shield,
   LogOut,
   CalendarDays,
   Timer,
   BookOpen,
+  HeartPulse,
 } from "lucide-react"
 import { useDashboardState, exams } from "@/hooks/use-dashboard-state.tsx"
 import { useAuth } from "@/firebase"
@@ -112,16 +111,18 @@ export function AppSidebar() {
               </SidebarMenuButton>
             </Link>
           </SidebarMenuItem>
+          <SidebarMenuItem>
+            <Link href="/habits">
+              <SidebarMenuButton tooltip="Habits" isActive={pathname === "/habits"}>
+                <HeartPulse />
+                <span>Habits</span>
+              </SidebarMenuButton>
+            </Link>
+          </SidebarMenuItem>
         </SidebarMenu>
       </SidebarContent>
       <SidebarFooter>
         <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton tooltip="Settings">
-              <Settings />
-              <span>Settings</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
           <SidebarMenuItem>
             <SidebarMenuButton tooltip="Logout" onClick={handleLogout}>
               <LogOut />

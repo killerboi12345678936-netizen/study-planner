@@ -1,8 +1,6 @@
 "use client"
 
-import { create, useStore } from "zustand"
-import { createContext, useContext, useRef, type ReactNode } from "react"
-import type { StoreApi } from "zustand"
+import { create } from "zustand"
 import { persist } from "zustand/middleware"
 import {
   isToday,
@@ -11,6 +9,9 @@ import {
   subDays,
   format,
 } from "date-fns"
+import { useStore } from "zustand"
+import { StoreApi } from "zustand"
+import { createContext, useContext, useRef, type ReactNode } from "react"
 
 export const exams = {
   JEE: ["Physics", "Chemistry", "Math"],
@@ -41,6 +42,10 @@ interface DashboardState {
   addMockTestScore: (subject: string, score: number) => void
   studyHistory: Record<string, number> // Stores hours studied per day 'YYYY-MM-DD': hours
   getWeeklyStudyData: () => { name: string; hours: number }[]
+  goodHabit: { [month: string]: string }
+  badHabit: { [month: string]: string }
+  setGoodHabit: (month: string, habit: string) => void
+  setBadHabit: (month: string, habit: string) => void
 }
 
 const createDashboardStore = () =>
@@ -129,6 +134,12 @@ const createDashboardStore = () =>
             }
           })
         },
+
+        // Habits
+        goodHabit: {},
+        badHabit: {},
+        setGoodHabit: (month, habit) => set(state => ({ goodHabit: { ...state.goodHabit, [month]: habit }})),
+        setBadHabit: (month, habit) => set(state => ({ badHabit: { ...state.badHabit, [month]: habit }})),
       }),
       {
         name: "dashboard-storage",

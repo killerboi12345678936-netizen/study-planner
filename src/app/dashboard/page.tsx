@@ -7,12 +7,11 @@ import {
   Target,
   LineChart,
   PieChart,
-  PlusCircle,
-  BookOpen,
   BedDouble,
-  Cog,
+  BookOpen,
   Timer,
   Menu,
+  Wand2,
 } from "lucide-react"
 import Link from "next/link"
 import { useUser } from "@/firebase"
@@ -146,7 +145,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Row 2: Quick Log Buttons */}
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
         <Link href="/focus" className="w-full h-full">
           <QuickActionButton
             label="Log Slot"
@@ -159,24 +158,24 @@ export default function DashboardPage() {
             icon={<Zap className="h-6 w-6" />}
           />
         </Link>
-        <QuickActionButton
-          label="Add Notes"
-          icon={<PlusCircle className="h-6 w-6" />}
-        />
+        <Link href="/weak-topics" className="w-full h-full">
+          <QuickActionButton
+            label="AI Notes"
+            icon={<Wand2 className="h-6 w-6" />}
+          />
+        </Link>
         <Link href="/mock-test" className="w-full h-full">
           <QuickActionButton
             label="Mock Test"
             icon={<BookOpen className="h-6 w-6" />}
           />
         </Link>
-        <QuickActionButton
-          label="Log Habits"
-          icon={<BedDouble className="h-6 w-6" />}
-        />
-        <QuickActionButton
-          label="Settings"
-          icon={<Cog className="h-6 w-6" />}
-        />
+        <Link href="/habits" className="w-full h-full">
+          <QuickActionButton
+            label="Log Habits"
+            icon={<BedDouble className="h-6 w-6" />}
+          />
+        </Link>
       </div>
 
       {/* Row 3: Live Analytics */}

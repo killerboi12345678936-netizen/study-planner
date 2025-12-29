@@ -1,3 +1,4 @@
+
 "use client"
 
 import { LogOut, Menu, ArrowLeft } from "lucide-react"
@@ -13,7 +14,7 @@ export function DashboardHeader() {
   const auth = useAuth()
   const router = useRouter()
   const pathname = usePathname()
-  const { setOpenMobile } = useSidebar()
+  const { toggleSidebar } = useSidebar()
 
   const handleLogout = async () => {
     if (auth) {
@@ -30,8 +31,7 @@ export function DashboardHeader() {
         <Button
           variant="outline"
           size="icon"
-          className="sm:hidden"
-          onClick={() => setOpenMobile(true)}
+          onClick={() => toggleSidebar()}
         >
           <Menu className="h-5 w-5" />
           <span className="sr-only">Toggle Menu</span>

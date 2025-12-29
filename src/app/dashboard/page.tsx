@@ -1,6 +1,13 @@
 "use client"
 
-import { Activity, ShieldCheck, User, CreditCard } from "lucide-react"
+import {
+  Activity,
+  ShieldCheck,
+  User,
+  CreditCard,
+  AlertTriangle,
+  CheckCircle2,
+} from "lucide-react"
 
 import {
   Card,
@@ -10,12 +17,49 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { DashboardHeader } from "@/components/dashboard-header"
-import { Separator } from "@/components/ui/separator"
-import { Switch } from "@/components/ui/switch"
-import { Label } from "@/components/ui/label"
-import { useUser } from "@/firebase/auth/use-user"
+import { useUser } from "@/firebase"
 import { redirect } from "next/navigation"
 import { useEffect } from "react"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
+import { Badge } from "@/components/ui/badge"
+
+const securityEvents = [
+  {
+    event: "Successful Login",
+    device: "Chrome on Windows 11",
+    location: "New York, USA",
+    time: "5 minutes ago",
+    status: "Success",
+  },
+  {
+    event: "Password Change",
+    device: "Safari on macOS",
+    location: "London, UK",
+    time: "2 days ago",
+    status: "Success",
+  },
+  {
+    event: "Failed Login Attempt",
+    device: "Unknown Browser",
+    location: "Moscow, Russia",
+    time: "3 days ago",
+    status: "Alert",
+  },
+  {
+    event: "2FA Enabled",
+    device: "Chrome on Android",
+    location: "New York, USA",
+    time: "1 week ago",
+    status: "Success",
+  },
+]
 
 export default function DashboardPage() {
   const { user, loading } = useUser()
@@ -45,27 +89,37 @@ export default function DashboardPage() {
         <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-4">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Security Score</CardTitle>
+              <CardTitle className="text-sm font-medium">
+                Security Score
+              </CardTitle>
               <ShieldCheck className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold text-primary">98%</div>
-              <p className="text-xs text-muted-foreground">Excellent protection level</p>
+              <p className="text-xs text-muted-foreground">
+                Excellent protection level
+              </p>
             </CardContent>
           </Card>
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Recent Activity</CardTitle>
+              <CardTitle className="text-sm font-medium">
+                Recent Activity
+              </CardTitle>
               <Activity className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">+3</div>
-              <p className="text-xs text-muted-foreground">New logins this week</p>
+              <p className="text-xs text-muted-foreground">
+                New events this week
+              </p>
             </CardContent>
           </Card>
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Active Devices</CardTitle>
+              <CardTitle className="text-sm font-medium">
+                Active Devices
+              </CardTitle>
               <CreditCard className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
@@ -84,71 +138,63 @@ export default function DashboardPage() {
             </CardContent>
           </Card>
         </div>
-        <div className="grid gap-4 md:gap-8 lg:grid-cols-2 xl:grid-cols-3">
-          <Card className="xl:col-span-2">
-            <CardHeader>
-              <CardTitle>Recent Activity</CardTitle>
-              <CardDescription>A log of recent security events on your account.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex items-center">
-                <Activity className="mr-4 h-5 w-5 text-green-500" />
-                <div className="flex-1">
-                  <p className="text-sm font-medium">Successful login from new device</p>
-                  <p className="text-xs text-muted-foreground">Chrome on Windows 11 - 5 minutes ago</p>
-                </div>
-              </div>
-              <Separator />
-              <div className="flex items-center">
-                <Activity className="mr-4 h-5 w-5 text-yellow-500" />
-                <div className="flex-1">
-                  <p className="text-sm font-medium">Password change recommended</p>
-                  <p className="text-xs text-muted-foreground">Security audit - 2 days ago</p>
-                </div>
-              </div>
-              <Separator />
-              <div className="flex items-center">
-                <Activity className="mr-4 h-5 w-5 text-green-500" />
-                <div className="flex-1">
-                  <p className="text-sm font-medium">2-Factor Authentication enabled</p>
-                  <p className="text-xs text-muted-foreground">Initial setup - 1 week ago</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+        <div>
           <Card>
             <CardHeader>
-              <CardTitle>Security Settings</CardTitle>
-              <CardDescription>Manage your account security features.</CardDescription>
+              <CardTitle>Recent Security Activity</CardTitle>
+              <CardDescription>
+                A log of recent security events on your account.
+              </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-6">
-                <div className="flex items-center justify-between space-x-2">
-                    <Label htmlFor="2fa-switch" className="flex flex-col space-y-1">
-                        <span>Two-Factor Authentication</span>
-                        <span className="font-normal leading-snug text-muted-foreground">
-                            Add an extra layer of security to your account.
-                        </span>
-                    </Label>
-                    <Switch id="2fa-switch" defaultChecked />
-                </div>
-                <div className="flex items-center justify-between space-x-2">
-                    <Label htmlFor="login-alerts-switch" className="flex flex-col space-y-1">
-                        <span>Login Alerts</span>
-                        <span className="font-normal leading-snug text-muted-foreground">
-                            Get notified about new logins.
-                        </span>
-                    </Label>
-                    <Switch id="login-alerts-switch" defaultChecked />
-                </div>
-                <div className="flex items-center justify-between space-x-2">
-                    <Label htmlFor="data-encryption-switch" className="flex flex-col space-y-1">
-                        <span>Data Encryption</span>
-                        <span className="font-normal leading-snug text-muted-foreground">
-                            Your personal data is encrypted at rest.
-                        </span>
-                    </Label>
-                    <Switch id="data-encryption-switch" checked disabled />
-                </div>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Event</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead className="hidden md:table-cell">
+                      Device
+                    </TableHead>
+                    <TableHead className="hidden md:table-cell">
+                      Location
+                    </TableHead>
+                    <TableHead className="text-right">Time</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {securityEvents.map((event, index) => (
+                    <TableRow key={index}>
+                      <TableCell>
+                        <div className="font-medium">{event.event}</div>
+                      </TableCell>
+                      <TableCell>
+                        <Badge
+                          variant={
+                            event.status === "Success"
+                              ? "default"
+                              : "destructive"
+                          }
+                          className="text-xs"
+                        >
+                          {event.status === "Success" ? (
+                            <CheckCircle2 className="mr-1 h-3 w-3" />
+                          ) : (
+                            <AlertTriangle className="mr-1 h-3 w-3" />
+                          )}
+                          {event.status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="hidden md:table-cell">
+                        {event.device}
+                      </TableCell>
+                      <TableCell className="hidden md:table-cell">
+                        {event.location}
+                      </TableCell>
+                      <TableCell className="text-right">{event.time}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
             </CardContent>
           </Card>
         </div>

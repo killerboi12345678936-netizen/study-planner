@@ -24,6 +24,7 @@ import {
   Shield,
   LogOut,
   CalendarDays,
+  Timer,
 } from "lucide-react"
 import { useDashboardState, exams } from "@/hooks/use-dashboard-state.tsx"
 import { useAuth } from "@/firebase"
@@ -83,6 +84,14 @@ export function AppSidebar() {
               <SidebarMenuButton tooltip="AI Planner" isActive={pathname === "/planner"}>
                 <CalendarDays />
                 <span>AI Planner</span>
+              </SidebarMenuButton>
+            </Link>
+          </SidebarMenuItem>
+           <SidebarMenuItem>
+            <Link href="/focus">
+              <SidebarMenuButton tooltip="Focus Zone" isActive={pathname === "/focus"}>
+                <Timer />
+                <span>Focus Zone</span>
               </SidebarMenuButton>
             </Link>
           </SidebarMenuItem>

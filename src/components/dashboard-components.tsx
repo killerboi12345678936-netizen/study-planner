@@ -48,16 +48,17 @@ export function StudyCard({
   )
 }
 
-interface QuickActionButtonProps {
+interface QuickActionButtonProps extends React.ComponentProps<typeof Button> {
   label: string
   icon: React.ReactNode
 }
 
-export function QuickActionButton({ label, icon }: QuickActionButtonProps) {
+export function QuickActionButton({ label, icon, ...props }: QuickActionButtonProps) {
   return (
     <Button
       variant="outline"
-      className="flex h-24 flex-col items-center justify-center gap-2 text-sm"
+      className="flex h-24 flex-col items-center justify-center gap-2 text-sm w-full"
+      {...props}
     >
       {icon}
       <span>{label}</span>

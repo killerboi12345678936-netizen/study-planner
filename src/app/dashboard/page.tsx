@@ -13,7 +13,9 @@ import {
   BedDouble,
   Cog,
   Menu,
+  Timer,
 } from "lucide-react"
+import Link from "next/link"
 import { useUser } from "@/firebase"
 import { redirect } from "next/navigation"
 import { useEffect } from "react"
@@ -129,10 +131,12 @@ export default function DashboardPage() {
 
       {/* Row 2: Quick Log Buttons */}
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
-        <QuickActionButton
-          label="Log Slot"
-          icon={<CheckCircle className="h-6 w-6" />}
-        />
+        <Link href="/focus" className="w-full h-full">
+          <QuickActionButton
+            label="Log Slot"
+            icon={<Timer className="h-6 w-6" />}
+          />
+        </Link>
         <QuickActionButton
           label="Practice"
           icon={<Zap className="h-6 w-6" />}

@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useForm, useFieldArray, FormProvider } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
@@ -68,9 +68,10 @@ const timeOptions = Array.from({ length: 18 }, (_, i) => {
 
 export default function PlannerPage() {
   const exam = useDashboardState((state) => state.exam)
-  const subjectsForExam = exams[exam as keyof typeof exams]
   const [isLoading, setIsLoading] = useState(false)
   const [plan, setPlan] = useState<PlannerOutput | null>(null)
+  
+  const subjectsForExam = exams[exam as keyof typeof exams] || []
 
   const methods = useForm<FormData>({
     resolver: zodResolver(formSchema),
@@ -91,6 +92,16 @@ export default function PlannerPage() {
     control: methods.control,
     name: "subjects",
   })
+  
+  // When the exam changes, reset the form with the new subjects
+  useEffect(() => {
+    const newSubjects = exams[exam as keyof typeof exams] || [];
+    methods.reset({
+      ...methods.getValues(),
+      subjects: newSubjects.map(subject => ({ name: subject, grade: 70 })),
+    });
+  }, [exam, methods]);
+
 
   const onSubmit = async (data: FormData) => {
     setIsLoading(true)

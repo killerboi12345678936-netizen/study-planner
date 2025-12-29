@@ -17,10 +17,10 @@ export function FocusTimer() {
   const { toast } = useToast()
 
   const handleSessionCompletion = useCallback(() => {
-    completeFocusSession()
+    completeFocusSession(FOCUS_DURATION)
     toast({
       title: "Session Complete!",
-      description: "Great job! Your focus session has been logged and your streak is updated.",
+      description: "Great job! Your focus session has been logged.",
     })
     // Reset for next session
     setIsActive(false)

@@ -4,7 +4,13 @@ import { create, useStore } from "zustand"
 import { createContext, useContext, useRef, type ReactNode } from "react"
 import type { StoreApi } from "zustand"
 import { persist } from "zustand/middleware"
-import { isToday, isYesterday, formatISO } from "date-fns"
+import {
+  isToday,
+  isYesterday,
+  formatISO,
+  subDays,
+  format,
+} from "date-fns"
 
 export const exams = {
   JEE: ["Physics", "Chemistry", "Math"],
@@ -30,9 +36,11 @@ interface DashboardState {
   streak: number
   lastSessionDate: string | null
   checkStreak: () => void
-  completeFocusSession: () => void
+  completeFocusSession: (durationInSeconds: number) => void
   mockTestScores: number[]
   addMockTestScore: (score: number) => void
+  studyHistory: Record<string, number> // Stores hours studied per day 'YYYY-MM-DD': hours
+  getWeeklyStudyData: () => { name: string; hours: number }[]
 }
 
 const createDashboardStore = () =>
@@ -44,7 +52,7 @@ const createDashboardStore = () =>
         grades: {},
         setGrades: (grades) =>
           set((state) => ({ grades: { ...state.grades, ...grades } })),
-        
+
         // Streak Logic
         streak: 0,
         lastSessionDate: null,
@@ -59,31 +67,60 @@ const createDashboardStore = () =>
             set({ streak: 0 })
           }
         },
-        completeFocusSession: () => {
-          const { lastSessionDate, streak } = get()
+        
+        studyHistory: {},
+        getWeeklyStudyData: () => {
+          const history = get().studyHistory
+          const data = []
+          for (let i = 6; i >= 0; i--) {
+            const date = subDays(new Date(), i)
+            const dateString = format(date, "yyyy-MM-dd")
+            const dayName = format(date, "EEE") // Mon, Tue, etc.
+            data.push({
+              name: dayName,
+              hours: history[dateString] || 0,
+            })
+          }
+          return data
+        },
+        
+        completeFocusSession: (durationInSeconds: number) => {
           const today = new Date()
           const todayISO = formatISO(today, { representation: "date" })
-
+          
+          // Streak logic
+          const { lastSessionDate, streak } = get()
           if (lastSessionDate) {
             const lastDate = new Date(lastSessionDate)
             if (!isToday(lastDate)) {
-              if(isYesterday(lastDate)) {
+              if (isYesterday(lastDate)) {
                 set({ streak: streak + 1, lastSessionDate: todayISO })
               } else {
                 set({ streak: 1, lastSessionDate: todayISO })
               }
             }
           } else {
-            // First session ever
             set({ streak: 1, lastSessionDate: todayISO })
           }
+
+          // Study history logic
+          const dateString = format(today, "yyyy-MM-dd")
+          const hours = durationInSeconds / 3600
+          const currentHistory = get().studyHistory
+          const newHours = (currentHistory[dateString] || 0) + hours
+          set({
+            studyHistory: {
+              ...currentHistory,
+              [dateString]: newHours,
+            },
+          })
         },
 
         // Mock Test Logic
         mockTestScores: [],
         addMockTestScore: (score) => {
-            set((state) => ({ mockTestScores: [...state.mockTestScores, score]}))
-        }
+          set((state) => ({ mockTestScores: [...state.mockTestScores, score] }))
+        },
       }),
       {
         name: "dashboard-storage",

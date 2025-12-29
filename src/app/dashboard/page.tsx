@@ -37,16 +37,6 @@ import { StudyCard, QuickActionButton } from "@/components/dashboard-components"
 import { exams, useDashboardState } from "@/hooks/use-dashboard-state"
 import { useSidebar } from "@/components/ui/sidebar"
 
-const studyData = [
-  { name: "Mon", hours: 2 },
-  { name: "Tue", hours: 3 },
-  { name: "Wed", hours: 4 },
-  { name: "Thu", hours: 3.5 },
-  { name: "Fri", hours: 5 },
-  { name: "Sat", hours: 7 },
-  { name: "Sun", hours: 6 },
-]
-
 const subjectAllocation = [
   { name: "Physics", value: 40 },
   { name: "Chemistry", value: 30 },
@@ -63,6 +53,7 @@ export default function DashboardPage() {
   const mockTestScores = useDashboardState((state) => state.mockTestScores)
   const streak = useDashboardState((state) => state.streak)
   const checkStreak = useDashboardState((state) => state.checkStreak)
+  const getWeeklyStudyData = useDashboardState(state => state.getWeeklyStudyData)
 
   useEffect(() => {
     if (!loading && !user) {
@@ -73,6 +64,8 @@ export default function DashboardPage() {
   useEffect(() => {
     checkStreak()
   }, [checkStreak])
+  
+  const studyData = getWeeklyStudyData()
 
   if (loading) {
     return (
@@ -184,7 +177,12 @@ export default function DashboardPage() {
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="name" />
                 <YAxis />
-                <Tooltip />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: "hsl(var(--background))",
+                    border: "1px solid hsl(var(--border))",
+                  }}
+                />
                 <Legend />
                 <Line
                   type="monotone"
@@ -225,7 +223,12 @@ export default function DashboardPage() {
                     />
                   ))}
                 </Pie>
-                <Tooltip />
+                <Tooltip 
+                  contentStyle={{
+                    backgroundColor: "hsl(var(--background))",
+                    border: "1px solid hsl(var(--border))",
+                  }}
+                />
               </RechartsPieChart>
             </ResponsiveContainer>
           </CardContent>

@@ -19,12 +19,12 @@ import {
 import {
   Home,
   Target,
-  Shield,
   LogOut,
   CalendarDays,
   Timer,
   BookOpen,
   HeartPulse,
+  BrainCircuit,
 } from "lucide-react"
 import { useDashboardState, exams } from "@/hooks/use-dashboard-state.tsx"
 import { useAuth } from "@/firebase"
@@ -48,7 +48,7 @@ export function AppSidebar() {
     <Sidebar>
       <SidebarHeader>
         <div className="flex items-center gap-2">
-          <Shield className="h-6 w-6 text-primary" />
+          <BrainCircuit className="h-6 w-6 text-primary" />
           <span className="text-lg font-semibold">StudyDash</span>
         </div>
       </SidebarHeader>

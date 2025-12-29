@@ -1,125 +1,97 @@
 /**
- * This ruleset enforces a strict user-ownership model for a personalized dashboard application.
- * The core philosophy is that all user-generated data is private and can only be accessed
- * by the user who created it.
+ * Core Philosophy: This ruleset enforces a strict user-ownership model. All data is private to the user who created it.
+ * A user can manage their own profile document and their own dashboard content, but cannot see or interact with
+ * data belonging to any other user.
  *
- * Data Structure:
- * All data is hierarchically organized under the /users/{userId} path. A user's profile
- * is stored at the root of their path, and their personalized content, such as dashboard
- * items, are stored in subcollections.
- * - /users/{userId} - User's profile document.
- * - /users/{userId}/dashboardContent/{contentId} - A specific item for that user's dashboard.
+ * Data Structure: The database is organized into two primary top-level collections:
+ * - /users/{userId}: Stores user profile documents.
+ * - /dashboardContent/{dashboardContentId}: Stores personalized content for each user's dashboard.
  *
  * Key Security Decisions:
- * - Strict Ownership: Access is granted based on matching the authenticated user's UID with
- *   the {userId} wildcard in the document path.
- * - No Public Listing: It is impossible to list all users in the `/users` collection.
- *   This prevents user enumeration and enhances privacy.
- * - Relational Integrity: On document creation, rules validate that internal ID fields
- *   (like `User.id` or `DashboardContent.userId`) correctly match the document's path. These
- *   fields are then enforced as immutable to prevent re-associating data with a
- *   different user.
- * - Destructive Operations: User profile deletion is disallowed from the client-side as a
- *   safety measure. Deleting dashboard content is permitted by the owner.
+ * - User Privacy by Default: Listing users from the top-level /users collection is explicitly disallowed to protect user privacy and prevent data scraping.
+ * - Private Content: All content in the /dashboardContent collection is private. The collection is not listable, but users can securely query their own content using '.where("userId", "==", auth.uid)', which is enforced by document-level read rules.
+ * - Self-Service Profile Management: Users are only permitted to create a user document that corresponds to their own authentication UID. They can read and write to their own document but no one else's.
  *
- * Denormalization for Authorization:
- * The `DashboardContent` document contains a `userId` field. This is a deliberate
- * denormalization that allows rules to validate data consistency on creation without
- * needing extra reads, ensuring that a piece of content is always correctly linked to
- * its owner.
+ * Denormalization for Authorization: The `/dashboardContent` documents contain a `userId` field. This denormalization is critical for security and performance,
+ * as it allows rules to check ownership directly from the document itself without needing slow and costly `get()` calls to other documents.
+ *
+ * Structural Segregation: User profiles (`/users`) and user-generated content (`/dashboardContent`) are stored in separate top-level collections.
+ * This separation provides a clear, secure, and scalable data architecture.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // --- Helper Functions ---
+    // ------------------------------------------------------------------------
+    // Helper Functions
+    // ------------------------------------------------------------------------
 
     /**
-     * Checks if the user is authenticated.
+     * Checks if a user is authenticated.
      */
     function isSignedIn() {
       return request.auth != null;
     }
 
     /**
-     * Checks if the authenticated user's UID matches the userId from the path.
-     * This is the primary function for enforcing data ownership.
+     * Checks if the currently signed-in user's UID matches the provided userId.
+     * This is the fundamental check for document ownership.
      */
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
 
     /**
-     * A stricter version of isOwner used for updates and deletes.
-     * Ensures the document exists before allowing a modification.
+     * A robust ownership check for update/delete operations, ensuring the document
+     * exists before attempting to modify it. This prevents writes to non-existent paths.
      */
     function isExistingOwner(userId) {
       return isOwner(userId) && resource != null;
     }
 
     /**
-     * Validates that the `id` field within a new User document matches the
-     * document's ID in the path ({userId}).
-     * Enforces relational integrity on creation.
+     * Ensures that a specific field on a document is immutable.
+     * This is used to protect critical relational IDs like 'userId' from being changed after creation.
      */
-    function hasValidUserDataOnCreate(userId) {
-      return request.resource.data.id == userId;
+    function hasImmutableField(fieldName) {
+      return request.resource.data[fieldName] == resource.data[fieldName];
     }
 
-    /**
-     * Validates that the `id` field of a User document is not changed
-     * during an update. This prevents re-assigning the user profile.
-     */
-    function isUserDataImmutableOnUpdate() {
-      return request.resource.data.id == resource.data.id;
-    }
+    // ------------------------------------------------------------------------
+    // Collection Rules
+    // ------------------------------------------------------------------------
 
     /**
-     * Validates that the `userId` field within a new DashboardContent document
-     * matches the {userId} from its path.
-     * Enforces relational integrity on creation.
-     */
-    function hasValidDashboardDataOnCreate(userId) {
-      return request.resource.data.userId == userId;
-    }
-
-    /**
-     * Validates that the `userId` link in a DashboardContent document is not
-     * changed during an update.
-     */
-    function isDashboardDataImmutableOnUpdate() {
-      return request.resource.data.userId == resource.data.id;
-    }
-
-
-    /**
-     * @description Manages access to a user's own profile document.
+     * @description Controls access to user profile documents. Each user has exclusive control over their own document.
      * @path /users/{userId}
-     * @allow A user (auth.uid: 'user123') can (get) their own profile at /users/user123.
-     * @deny A user (auth.uid: 'user456') cannot (get) another user's profile at /users/user123.
-     * @principle Restricts access to a user's own data tree.
+     * @allow (create) An authenticated user creating their own profile document, e.g., POST /users/abc with auth.uid = 'abc'.
+     * @deny (list) Any user attempting to list the entire /users collection to prevent user scraping.
+     * @deny (get) A user 'xyz' trying to read the profile of user 'abc'.
+     * @principle Restricts access to a user's own data tree and enforces relational integrity between the document ID and its content.
      */
     match /users/{userId} {
       allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId) && hasValidUserDataOnCreate(userId);
-      allow update: if isOwner(userId) && resource != null && isUserDataImmutableOnUpdate();
-      allow delete: if false; // Disallow client-side account deletion for safety.
+      allow list: if false;
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && hasImmutableField('id');
+      allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Manages CRUD operations for a user's private dashboard content.
-     * @path /users/{userId}/dashboardContent/{contentId}
-     * @allow A user (auth.uid: 'user123') can (create) a document at /users/user123/dashboardContent/itemABC.
-     * @deny A user (auth.uid: 'user456') cannot (delete) a document at /users/user123/dashboardContent/itemABC.
-     * @principle Enforces document ownership for all operations within a user's private subcollection.
+     * @description Secures dashboard content items. Access is strictly limited to the user who owns the content, determined by the 'userId' field within the document.
+     * @path /dashboardContent/{dashboardContentId}
+     * @allow (create) An authenticated user creating a new content item with their own UID in the 'userId' field.
+     * @allow (get) A user 'abc' reading a document where resource.data.userId == 'abc'.
+     * @deny (list) Any user attempting to list the entire /dashboardContent collection. Secure queries must be used instead.
+     * @deny (update) A user 'xyz' attempting to update a document where resource.data.userId is 'abc'.
+     * @principle Enforces document ownership for all operations based on a denormalized 'userId' field.
      */
-    match /users/{userId}/dashboardContent/{contentId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId) && hasValidDashboardDataOnCreate(userId);
-      allow update: if isExistingOwner(userId) && isDashboardDataImmutableOnUpdate();
-      allow delete: if isExistingOwner(userId);
+    match /dashboardContent/{dashboardContentId} {
+      allow get: if isOwner(resource.data.userId);
+      allow list: if false;
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update: if isExistingOwner(resource.data.userId) && hasImmutableField('userId');
+      allow delete: if isExistingOwner(resource.data.userId);
     }
   }
 }

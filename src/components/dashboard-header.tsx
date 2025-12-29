@@ -4,8 +4,11 @@ import { LogOut, Shield } from "lucide-react"
 
 import { logout } from "@/app/actions"
 import { Button } from "@/components/ui/button"
+import { useUser } from "@/firebase/auth/use-user"
 
 export function DashboardHeader() {
+  const { user } = useUser()
+
   return (
     <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-16 items-center">
@@ -17,7 +20,7 @@ export function DashboardHeader() {
         </div>
         <div className="flex flex-1 items-center justify-end space-x-4">
           <p className="hidden text-sm text-muted-foreground sm:block">
-            Welcome, user@example.com
+            {user ? `Welcome, ${user.email}` : ""}
           </p>
           <form action={logout}>
             <Button variant="outline" size="sm">

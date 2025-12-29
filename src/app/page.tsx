@@ -1,3 +1,4 @@
+"use client"
 import Link from "next/link"
 import { KeyRound, LogIn, Mail, Shield } from "lucide-react"
 
@@ -13,8 +14,26 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { login } from "@/app/actions"
+import { useSearchParams } from "next/navigation"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { useEffect, useState } from "react"
 
 export default function LoginPage() {
+  const searchParams = useSearchParams()
+  const error = searchParams.get("error")
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (error === "invalid-credential") {
+      setErrorMessage("Invalid email or password. Please try again.")
+    } else if (error) {
+      setErrorMessage("An unknown error occurred. Please try again.")
+    } else {
+      setErrorMessage(null)
+    }
+  }, [error])
+
+
   return (
     <main className="flex min-h-screen items-center justify-center p-4">
       <Card className="w-full max-w-md">
@@ -26,6 +45,11 @@ export default function LoginPage() {
           <CardDescription>Securely access your dashboard.</CardDescription>
         </CardHeader>
         <CardContent>
+          {errorMessage && (
+            <Alert variant="destructive" className="mb-4">
+              <AlertDescription>{errorMessage}</AlertDescription>
+            </Alert>
+          )}
           <form action={login} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>

@@ -1,25 +1,53 @@
 "use server"
 
+import {
+  getAuth,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+} from "firebase/auth"
 import { redirect } from "next/navigation"
+import { initializeFirebase } from "@/firebase"
 
 export async function login(formData: FormData) {
-  const email = formData.get("email")
-  // In a real app, you would validate credentials against a database.
-  console.log(`Simulating login for: ${email}`)
-  redirect("/dashboard")
+  const email = formData.get("email") as string
+  const password = formData.get("password") as string
+
+  if (!email || !password) {
+    return
+  }
+  const { auth } = initializeFirebase()
+  try {
+    await signInWithEmailAndPassword(auth, email, password)
+    redirect("/dashboard")
+  } catch (e: any) {
+    if (e.code === "auth/invalid-credential") {
+      redirect("/?error=invalid-credential")
+    }
+    console.error(e)
+    redirect(`/?error=${e.code}`)
+  }
 }
 
 export async function register(formData: FormData) {
-  const email = formData.get("email")
-  const password = formData.get("password")
-  // In a real app, you would create a new user in the database.
-  // Ensure password hashing is used.
-  console.log(`Simulating registration for: ${email}`)
-  redirect("/dashboard")
+  const email = formData.get("email") as string
+  const password = formData.get("password") as string
+
+  if (!email || !password) {
+    return
+  }
+
+  const { auth } = initializeFirebase()
+  try {
+    await createUserWithEmailAndPassword(auth, email, password)
+    redirect("/dashboard")
+  } catch (e: any) {
+    console.error(e)
+    redirect(`/register?error=${e.code}`)
+  }
 }
 
 export async function logout() {
-  // In a real app, you would invalidate the user's session.
-  console.log("Simulating logout")
+  const { auth } = initializeFirebase()
+  await auth.signOut()
   redirect("/")
 }

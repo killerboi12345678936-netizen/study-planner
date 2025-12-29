@@ -15,23 +15,29 @@
           "description": "Email address of the user.",
           "format": "email"
         },
-        "registrationDate": {
+        "createdAt": {
           "type": "string",
-          "description": "Date and time when the user registered.",
+          "description": "Timestamp indicating when the user account was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the user account was last updated.",
           "format": "date-time"
         }
       },
       "required": [
         "id",
         "email",
-        "registrationDate"
+        "createdAt",
+        "updatedAt"
       ]
     },
     "DashboardContent": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "DashboardContent",
       "type": "object",
-      "description": "Represents personalized content displayed on a user's dashboard.",
+      "description": "Represents the personalized content displayed on a user's dashboard.",
       "properties": {
         "id": {
           "type": "string",
@@ -47,19 +53,32 @@
         },
         "description": {
           "type": "string",
-          "description": "Description of the dashboard content."
+          "description": "Detailed description of the dashboard content."
         },
         "link": {
           "type": "string",
-          "description": "Link to the dashboard content, can be null if there is no link.",
+          "description": "Link associated with dashboard content.",
           "format": "uri"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the dashboard content was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the dashboard content was last updated.",
+          "format": "date-time"
         }
       },
       "required": [
         "id",
         "userId",
         "title",
-        "description"
+        "description",
+        "link",
+        "createdAt",
+        "updatedAt"
       ]
     }
   },
@@ -72,13 +91,23 @@
   "firestore": {
     "structure": [
       {
+        "path": "/users",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Represents all user accounts in the application."
+        }
+      },
+      {
         "path": "/users/{userId}",
         "definition": {
           "entityName": "User",
           "schema": {
             "$ref": "#/backend/entities/User"
           },
-          "description": "Stores user profiles. Keyed by `userId`.",
+          "description": "Represents a specific user account. The 'userId' parameter is the unique identifier for each user.",
           "params": [
             {
               "name": "userId",
@@ -88,26 +117,32 @@
         }
       },
       {
-        "path": "/users/{userId}/dashboardContent/{contentId}",
+        "path": "/dashboardContent",
         "definition": {
           "entityName": "DashboardContent",
           "schema": {
             "$ref": "#/backend/entities/DashboardContent"
           },
-          "description": "Stores dashboard content for each user. Directly nested under the user's document, keyed by `contentId`.",
+          "description": "Stores dashboard content for all users. Includes denormalized 'userId' for authorization independence."
+        }
+      },
+      {
+        "path": "/dashboardContent/{dashboardContentId}",
+        "definition": {
+          "entityName": "DashboardContent",
+          "schema": {
+            "$ref": "#/backend/entities/DashboardContent"
+          },
+          "description": "Represents a specific dashboard content item. Includes denormalized 'userId' for authorization independence.",
           "params": [
             {
-              "name": "userId",
-              "description": "The unique identifier for the user."
-            },
-            {
-              "name": "contentId",
+              "name": "dashboardContentId",
               "description": "The unique identifier for the dashboard content item."
             }
           ]
         }
       }
     ],
-    "reasoning": "This design prioritizes authorization independence and QAPs by leveraging path-based ownership for user data. The structure is designed to support a secure user authentication app with personalized dashboards, optimized for simplicity and debuggability. We avoid using Firebase and the recommendations are framework agnostic to work with Vercel.\n\n*   **Users Collection:** Stores user profiles, keyed by their unique `userId`. This aligns with the 'Path-Based Ownership' access modeling strategy, making user-specific data easily accessible and secure. \n*   **Dashboard Content:** Located under `/users/{userId}/dashboardContent/{contentId}`. This nested structure ensures that each user's dashboard content is directly tied to their user ID, simplifying security rules and preventing unauthorized access. There is also no reliance on external services, supporting the avoidance of Firebase."
+    "reasoning": "Given the requirement to host the application on Vercel for free, a Firestore database is not directly compatible since it's a Firebase service. However, we can emulate the desired data structure principles using a JSON file hosted and managed within the Vercel environment itself. This approach allows us to define a similar structure and security considerations while adhering to the architectural constraints.\n\nThe structure will focus on emulating Authorization Independence, segregation, and clear ownership. The design replicates a Firestore-like structure in a JSON format. Since there are no active listeners, the client is responsible for updating changes by reading and writing back the entire JSON.\n\n**Authorization Independence:** The `DashboardContent` includes the `userId` which eliminates the need to `get()` data from a parent document. This is critical, given the limitations of a JSON file.\n\n**Structural Segregation:** The structure places user data and dashboard content in separate, logically grouped arrays within the main JSON structure. This mimics collections in Firestore, thus achieving the separation.\n\n**QAPs (Rules are not Filters):** Given the absence of Firestore rules, the application code is responsible for filtering data based on user ID, effectively simulating the security enforcement that Firestore rules would provide. Authentication must be performed on the client or server-side functions, and only the data relevant to the authenticated user should be accessed and displayed.\n"
   }
 }

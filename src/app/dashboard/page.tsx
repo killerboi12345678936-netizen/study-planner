@@ -1,4 +1,5 @@
-import Image from "next/image"
+"use client"
+
 import { Activity, ShieldCheck, User, CreditCard } from "lucide-react"
 
 import {
@@ -9,13 +10,33 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { DashboardHeader } from "@/components/dashboard-header"
-import { PlaceHolderImages } from "@/lib/placeholder-images"
 import { Separator } from "@/components/ui/separator"
 import { Switch } from "@/components/ui/switch"
 import { Label } from "@/components/ui/label"
+import { useUser } from "@/firebase/auth/use-user"
+import { redirect } from "next/navigation"
+import { useEffect } from "react"
 
 export default function DashboardPage() {
-  const userAvatar = PlaceHolderImages.find(p => p.id === "user-avatar")
+  const { user, loading } = useUser()
+
+  useEffect(() => {
+    if (!loading && !user) {
+      redirect("/")
+    }
+  }, [user, loading])
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen w-full flex-col items-center justify-center bg-muted/40">
+        <p>Loading...</p>
+      </div>
+    )
+  }
+
+  if (!user) {
+    return null
+  }
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-muted/40">

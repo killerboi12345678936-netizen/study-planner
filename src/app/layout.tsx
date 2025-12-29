@@ -30,10 +30,10 @@ export default function RootLayout({
             <SidebarProvider>
               <div className="flex min-h-screen w-full bg-muted/40">
                 <AppSidebar />
-                <SidebarInset>
+                <div className="flex flex-1 flex-col">
                   <DashboardHeader />
-                  {children}
-                </SidebarInset>
+                  <main className="flex-1 p-4 sm:p-6">{children}</main>
+                </div>
               </div>
             </SidebarProvider>
           </DashboardStateProvider>

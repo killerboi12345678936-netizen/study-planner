@@ -66,7 +66,7 @@ export default function HabitsPage() {
   }
 
   return (
-    <main className="flex flex-1 flex-col items-center gap-8 p-4 md:p-8">
+    <div className="flex flex-col items-center gap-8">
       <Card className="w-full max-w-2xl">
         <CardHeader className="text-center">
           <CardTitle>Quote of the Day</CardTitle>
@@ -116,6 +116,6 @@ export default function HabitsPage() {
           </Button>
         </CardFooter>
       </Card>
-    </main>
+    </div>
   )
 }

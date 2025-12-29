@@ -104,8 +104,8 @@ export default function DashboardPage() {
 
 
   return (
-    <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
-      <div className="flex items-center justify-between md:hidden">
+    <>
+      <div className="flex items-center justify-between md:hidden mb-4">
         <h1 className="text-lg font-semibold">
           Welcome, {user?.displayName || user?.email?.split("@")[0] || "Student"}
           !
@@ -145,7 +145,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Row 2: Quick Log Buttons */}
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5 mt-4">
         <Link href="/focus" className="w-full h-full">
           <QuickActionButton
             label="Log Slot"
@@ -179,7 +179,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Row 3: Live Analytics */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 mt-4">
         <Card className="lg:col-span-2">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -249,6 +249,6 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
       </div>
-    </main>
+    </>
   )
 }

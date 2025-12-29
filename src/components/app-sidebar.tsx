@@ -23,12 +23,13 @@ import {
   Shield,
   LogOut,
 } from "lucide-react"
-import { useDashboardState, exams } from "@/hooks/use-dashboard-state"
+import { useDashboardState, exams } from "@/hooks/use-dashboard-state.tsx"
 import { useAuth } from "@/firebase"
 import { useRouter } from "next/navigation"
 
 export function AppSidebar() {
-  const { exam, setExam } = useDashboardState()
+  const exam = useDashboardState((state) => state.exam)
+  const setExam = useDashboardState((state) => state.setExam)
   const auth = useAuth()
   const router = useRouter()
 

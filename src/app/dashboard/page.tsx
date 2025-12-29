@@ -16,7 +16,7 @@ import {
 } from "lucide-react"
 import { useUser } from "@/firebase"
 import { redirect } from "next/navigation"
-import { useEffect, useState } from "react"
+import { useEffect } from "react"
 import {
   ResponsiveContainer,
   LineChart as RechartsLineChart,
@@ -34,7 +34,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 
 import { StudyCard, QuickActionButton } from "@/components/dashboard-components"
-import { exams, useDashboardState } from "@/hooks/use-dashboard-state"
+import { exams, useDashboardState } from "@/hooks/use-dashboard-state.tsx"
 import { useSidebar } from "@/components/ui/sidebar"
 
 const studyData = [
@@ -57,8 +57,8 @@ const COLORS = ["#0088FE", "#00C49F", "#FFBB28"]
 
 export default function DashboardPage() {
   const { user, loading } = useUser()
-  const { exam } = useDashboardState()
-  const { open: sidebarOpen, setOpen: setSidebarOpen } = useSidebar()
+  const exam = useDashboardState((state) => state.exam)
+  const { setOpenMobile } = useSidebar()
 
   useEffect(() => {
     if (!loading && !user) {
@@ -82,16 +82,15 @@ export default function DashboardPage() {
 
   return (
     <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-4 md:hidden">
         <Button
           variant="outline"
           size="icon"
-          className="md:hidden"
-          onClick={() => setSidebarOpen(true)}
+          onClick={() => setOpenMobile(true)}
         >
           <Menu className="h-4 w-4" />
         </Button>
-        <h1 className="text-lg font-semibold md:text-2xl">
+        <h1 className="text-lg font-semibold">
           Welcome, {user?.displayName || user?.email?.split("@")[0] || "Student"}
           !
         </h1>

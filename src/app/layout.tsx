@@ -3,7 +3,7 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 import { SidebarProvider } from '@/components/ui/sidebar';
-import { DashboardStateProvider } from '@/hooks/use-dashboard-state';
+import { DashboardStateProvider } from '@/hooks/use-dashboard-state.tsx';
 import { DashboardHeader } from '@/components/dashboard-header';
 import { AppSidebar } from '@/components/app-sidebar';
 

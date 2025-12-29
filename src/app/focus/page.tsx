@@ -1,7 +1,7 @@
 
 "use client"
 
-import { useState } from "react"
+import { useState, useMemo } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { FocusTimer } from "@/components/focus-timer"
 import {
@@ -15,8 +15,23 @@ import { useDashboardState, exams } from "@/hooks/use-dashboard-state"
 import { Label } from "@/components/ui/label"
 
 export default function FocusPage() {
-  const exam = useDashboardState((state) => state.exam)
-  const subjects = exams[exam as keyof typeof exams] || []
+  const { exam, firstLanguage, secondLanguage } = useDashboardState((state) => ({
+    exam: state.exam,
+    firstLanguage: state.firstLanguage,
+    secondLanguage: state.secondLanguage,
+  }))
+
+  const subjects = useMemo(() => {
+    if (exam === '10th Board') {
+      return exams['10th Board'].map(s => {
+        if (s === 'First Language') return firstLanguage;
+        if (s === 'Second Language') return secondLanguage;
+        return s;
+      });
+    }
+    return exams[exam as keyof typeof exams] || [];
+  }, [exam, firstLanguage, secondLanguage]);
+
   const [selectedSubject, setSelectedSubject] = useState(subjects[0] || "")
 
   return (

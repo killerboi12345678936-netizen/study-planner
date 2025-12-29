@@ -1,7 +1,7 @@
 
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo } from "react"
 import { useForm, useFieldArray, FormProvider } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
@@ -66,13 +66,29 @@ const timeOptions = Array.from({ length: 18 }, (_, i) => {
 
 
 export default function PlannerPage() {
-  const exam = useDashboardState((state) => state.exam)
-  const grades = useDashboardState((state) => state.grades)
-  const setGrades = useDashboardState((state) => state.setGrades)
+  const { exam, grades, setGrades, firstLanguage, secondLanguage } = useDashboardState(
+    (state) => ({
+      exam: state.exam,
+      grades: state.grades,
+      setGrades: state.setGrades,
+      firstLanguage: state.firstLanguage,
+      secondLanguage: state.secondLanguage,
+    })
+  )
   const [isLoading, setIsLoading] = useState(false)
   const [plan, setPlan] = useState<PlannerOutput | null>(null)
   
-  const subjectsForExam = exams[exam as keyof typeof exams] || []
+  const subjectsForExam = useMemo(() => {
+    if (exam === '10th Board') {
+      return exams['10th Board'].map(s => {
+        if (s === 'First Language') return firstLanguage;
+        if (s === 'Second Language') return secondLanguage;
+        return s;
+      });
+    }
+    return exams[exam as keyof typeof exams] || [];
+  }, [exam, firstLanguage, secondLanguage]);
+
 
   const methods = useForm<FormData>({
     resolver: zodResolver(formSchema),
@@ -94,14 +110,13 @@ export default function PlannerPage() {
     name: "subjects",
   })
   
-  // When the exam changes, reset the form with the new subjects
+  // When the exam or subjects change, reset the form with the new subjects
   useEffect(() => {
-    const newSubjects = exams[exam as keyof typeof exams] || [];
     methods.reset({
       ...methods.getValues(),
-      subjects: newSubjects.map(subject => ({ name: subject, grade: grades[subject] || 70 })),
+      subjects: subjectsForExam.map(subject => ({ name: subject, grade: grades[subject] || 70 })),
     });
-  }, [exam, methods, grades]);
+  }, [exam, subjectsForExam, methods, grades]);
 
 
   const onSubmit = async (data: FormData) => {
@@ -216,11 +231,6 @@ export default function PlannerPage() {
                   {...methods.register("syllabus")}
                   className="h-32"
                 />
-                {methods.formState.errors.syllabus && (
-                  <p className="text-sm text-red-500">
-                    {methods.formState.errors.syllabus.message}
-                  </p>
-                )}
               </div>
             </CardContent>
             <CardFooter>

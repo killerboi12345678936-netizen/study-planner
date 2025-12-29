@@ -1,5 +1,6 @@
 "use client"
 
+import * as React from "react"
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
 import {
@@ -9,8 +10,7 @@ import {
   subDays,
   format,
 } from "date-fns"
-import { useStore } from "zustand"
-import { StoreApi } from "zustand"
+import { useStore, type StoreApi } from "zustand"
 import { createContext, useContext, useRef, type ReactNode } from "react"
 
 export const exams = {
@@ -32,6 +32,10 @@ export const exams = {
 interface DashboardState {
   exam: string
   setExam: (exam: string) => void
+  firstLanguage: string
+  setFirstLanguage: (lang: string) => void
+  secondLanguage: string
+  setSecondLanguage: (lang: string) => void
   grades: { [key: string]: number }
   setGrades: (grades: { [key: string]: number }) => void
   streak: number
@@ -54,6 +58,10 @@ const createDashboardStore = () =>
       (set, get) => ({
         exam: "JEE",
         setExam: (exam) => set({ exam, grades: {} }), // Reset grades when exam changes
+        firstLanguage: "Telugu",
+        setFirstLanguage: (lang) => set({ firstLanguage: lang }),
+        secondLanguage: "Hindi",
+        setSecondLanguage: (lang) => set({ secondLanguage: lang }),
         grades: {},
         setGrades: (grades) =>
           set((state) => ({ grades: { ...state.grades, ...grades } })),

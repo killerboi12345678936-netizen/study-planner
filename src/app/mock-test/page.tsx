@@ -1,7 +1,7 @@
 
 "use client"
 
-import { useState } from "react"
+import { useState, useMemo } from "react"
 import { useForm, FormProvider, useFieldArray } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
@@ -32,7 +32,6 @@ import {
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { Separator } from "@/components/ui/separator"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 
 const formSchema = z.object({
   subject: z.string().min(1, "Please select a subject."),
@@ -48,8 +47,24 @@ const answerSchema = z.object({
 type AnswerFormData = z.infer<typeof answerSchema>
 
 export default function MockTestPage() {
-  const { exam, addMockTestScore } = useDashboardState()
-  const subjectsForExam = exams[exam as keyof typeof exams] || []
+  const { exam, addMockTestScore, firstLanguage, secondLanguage } = useDashboardState(state => ({
+    exam: state.exam,
+    addMockTestScore: state.addMockTestScore,
+    firstLanguage: state.firstLanguage,
+    secondLanguage: state.secondLanguage,
+  }))
+  
+  const subjectsForExam = useMemo(() => {
+    if (exam === '10th Board') {
+      return exams['10th Board'].map(s => {
+        if (s === 'First Language') return firstLanguage;
+        if (s === 'Second Language') return secondLanguage;
+        return s;
+      });
+    }
+    return exams[exam as keyof typeof exams] || [];
+  }, [exam, firstLanguage, secondLanguage]);
+
 
   const [isLoading, setIsLoading] = useState(false)
   const [testData, setTestData] = useState<MockTestOutput | null>(null)
@@ -146,11 +161,6 @@ export default function MockTestPage() {
                   {...methods.register("syllabus")}
                   className="h-32"
                 />
-                {methods.formState.errors.syllabus && (
-                  <p className="text-sm text-red-500">
-                    {methods.formState.errors.syllabus.message}
-                  </p>
-                )}
               </div>
             </CardContent>
             <CardFooter>

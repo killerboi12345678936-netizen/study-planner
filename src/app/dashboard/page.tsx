@@ -40,13 +40,17 @@ const COLORS = ["#0088FE", "#00C49F", "#FFBB28", "#FF8042", "#A28bF4", "#F4A28B"
 
 export default function DashboardPage() {
   const { user, loading } = useUser()
-  const exam = useDashboardState((state) => state.exam)
-  const grades = useDashboardState((state) => state.grades)
+  const { exam, grades, mockTestScores, streak, checkStreak, getWeeklyStudyData, firstLanguage, secondLanguage } = useDashboardState(state => ({
+    exam: state.exam,
+    grades: state.grades,
+    mockTestScores: state.mockTestScores,
+    streak: state.streak,
+    checkStreak: state.checkStreak,
+    getWeeklyStudyData: state.getWeeklyStudyData,
+    firstLanguage: state.firstLanguage,
+    secondLanguage: state.secondLanguage,
+  }));
   const { toggleSidebar } = useSidebar()
-  const mockTestScores = useDashboardState((state) => state.mockTestScores)
-  const streak = useDashboardState((state) => state.streak)
-  const checkStreak = useDashboardState((state) => state.checkStreak)
-  const getWeeklyStudyData = useDashboardState(state => state.getWeeklyStudyData)
 
   useEffect(() => {
     if (!loading && !user) {
@@ -60,6 +64,18 @@ export default function DashboardPage() {
   
   const studyData = getWeeklyStudyData()
 
+  const subjects = useMemo(() => {
+    if (exam === '10th Board') {
+      return exams['10th Board'].map(s => {
+        if (s === 'First Language') return firstLanguage;
+        if (s === 'Second Language') return secondLanguage;
+        return s;
+      });
+    }
+    return exams[exam as keyof typeof exams] || [];
+  }, [exam, firstLanguage, secondLanguage]);
+
+
   if (loading) {
     return (
       <div className="flex min-h-screen w-full flex-col items-center justify-center bg-background">
@@ -71,8 +87,6 @@ export default function DashboardPage() {
   if (!user) {
     return null
   }
-
-  const subjects = exams[exam as keyof typeof exams]
 
   // Calculate overall average mock score
   const allScores = Object.values(mockTestScores).flat()

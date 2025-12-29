@@ -1,4 +1,5 @@
 "use client"
+import Link from "next/link"
 import {
   Sidebar,
   SidebarContent,
@@ -22,6 +23,7 @@ import {
   Settings,
   Shield,
   LogOut,
+  CalendarDays,
 } from "lucide-react"
 import { useDashboardState, exams } from "@/hooks/use-dashboard-state.tsx"
 import { useAuth } from "@/firebase"
@@ -68,10 +70,20 @@ export function AppSidebar() {
         </div>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton tooltip="Dashboard" isActive>
-              <Home />
-              <span>Dashboard</span>
-            </SidebarMenuButton>
+            <Link href="/dashboard">
+              <SidebarMenuButton tooltip="Dashboard" isActive={router.pathname === "/dashboard"}>
+                <Home />
+                <span>Dashboard</span>
+              </SidebarMenuButton>
+            </Link>
+          </SidebarMenuItem>
+           <SidebarMenuItem>
+            <Link href="/planner">
+              <SidebarMenuButton tooltip="Planner" isActive={router.pathname === "/planner"}>
+                <CalendarDays />
+                <span>AI Planner</span>
+              </SidebarMenuButton>
+            </Link>
           </SidebarMenuItem>
           <SidebarMenuItem>
             <SidebarMenuButton tooltip="Syllabus">

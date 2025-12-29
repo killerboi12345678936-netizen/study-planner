@@ -12,6 +12,7 @@ import {
   BedDouble,
   Cog,
   Timer,
+  Menu,
 } from "lucide-react"
 import Link from "next/link"
 import { useUser } from "@/firebase"
@@ -58,13 +59,20 @@ export default function DashboardPage() {
   const { user, loading } = useUser()
   const exam = useDashboardState((state) => state.exam)
   const grades = useDashboardState((state) => state.grades)
-  const { setOpenMobile } = useSidebar()
+  const { toggleSidebar } = useSidebar()
+  const mockTestScores = useDashboardState((state) => state.mockTestScores)
+  const streak = useDashboardState((state) => state.streak)
+  const checkStreak = useDashboardState((state) => state.checkStreak)
 
   useEffect(() => {
     if (!loading && !user) {
       redirect("/")
     }
   }, [user, loading])
+
+  useEffect(() => {
+    checkStreak()
+  }, [checkStreak])
 
   if (loading) {
     return (
@@ -80,6 +88,13 @@ export default function DashboardPage() {
 
   const subjects = exams[exam as keyof typeof exams]
 
+  const averageMockScore =
+    mockTestScores.length > 0
+      ? Math.round(
+          mockTestScores.reduce((a, b) => a + b, 0) / mockTestScores.length
+        )
+      : 0
+
   return (
     <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
       <div className="flex items-center justify-between md:hidden">
@@ -87,6 +102,9 @@ export default function DashboardPage() {
           Welcome, {user?.displayName || user?.email?.split("@")[0] || "Student"}
           !
         </h1>
+        <button onClick={toggleSidebar} className="p-2">
+          <Menu className="h-6 w-6" />
+        </button>
       </div>
 
       {/* Row 1: Progress Cards */}
@@ -101,22 +119,20 @@ export default function DashboardPage() {
           />
         ))}
         <StudyCard
-          title="Sleep Tracker"
-          value="6.8h"
-          footerText="Avg vs 7h Goal"
-          icon={<BedDouble className="h-4 w-4 text-muted-foreground" />}
+          title="Streak"
+          value={`${streak} Day${streak === 1 ? "" : "s"}`}
+          footerText="Keep it up!"
+          icon={<Flame className="h-4 w-4 text-muted-foreground" />}
         />
         <StudyCard
           title="Mock Scores"
-          value="78%"
-          footerText="Trending Up"
+          value={`${averageMockScore}%`}
+          footerText={
+            mockTestScores.length > 0
+              ? `Based on ${mockTestScores.length} tests`
+              : "No tests taken"
+          }
           icon={<Target className="h-4 w-4 text-muted-foreground" />}
-        />
-        <StudyCard
-          title="Streak"
-          value="5 Days"
-          footerText="Keep it up!"
-          icon={<Flame className="h-4 w-4 text-muted-foreground" />}
         />
       </div>
 
@@ -128,18 +144,22 @@ export default function DashboardPage() {
             icon={<Timer className="h-6 w-6" />}
           />
         </Link>
-        <QuickActionButton
-          label="Practice"
-          icon={<Zap className="h-6 w-6" />}
-        />
+        <Link href="/weak-topics" className="w-full h-full">
+          <QuickActionButton
+            label="Practice"
+            icon={<Zap className="h-6 w-6" />}
+          />
+        </Link>
         <QuickActionButton
           label="Add Notes"
           icon={<PlusCircle className="h-6 w-6" />}
         />
-        <QuickActionButton
-          label="Mock Test"
-          icon={<BookOpen className="h-6 w-6" />}
-        />
+        <Link href="/mock-test" className="w-full h-full">
+          <QuickActionButton
+            label="Mock Test"
+            icon={<BookOpen className="h-6 w-6" />}
+          />
+        </Link>
         <QuickActionButton
           label="Log Habits"
           icon={<BedDouble className="h-6 w-6" />}

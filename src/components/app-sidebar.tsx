@@ -25,6 +25,7 @@ import {
   LogOut,
   CalendarDays,
   Timer,
+  BookOpen,
 } from "lucide-react"
 import { useDashboardState, exams } from "@/hooks/use-dashboard-state.tsx"
 import { useAuth } from "@/firebase"
@@ -96,10 +97,12 @@ export function AppSidebar() {
             </Link>
           </SidebarMenuItem>
           <SidebarMenuItem>
-            <SidebarMenuButton tooltip="Syllabus">
-              <BookCopy />
-              <span>Syllabus</span>
-            </SidebarMenuButton>
+            <Link href="/mock-test">
+              <SidebarMenuButton tooltip="Mock Test" isActive={pathname === "/mock-test"}>
+                <BookOpen />
+                <span>Mock Test</span>
+              </SidebarMenuButton>
+            </Link>
           </SidebarMenuItem>
           <SidebarMenuItem>
             <Link href="/weak-topics">

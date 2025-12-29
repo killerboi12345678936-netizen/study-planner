@@ -1,15 +1,31 @@
-
 "use client"
 
 import { useState, useEffect, useCallback } from "react"
 import { Button } from "@/components/ui/button"
 import { Play, Pause, RotateCcw } from "lucide-react"
+import { useDashboardState } from "@/hooks/use-dashboard-state"
+import { useToast } from "@/hooks/use-toast"
 
 const FOCUS_DURATION = 25 * 60 // 25 minutes
 
 export function FocusTimer() {
   const [timeLeft, setTimeLeft] = useState(FOCUS_DURATION)
   const [isActive, setIsActive] = useState(false)
+  const completeFocusSession = useDashboardState(
+    (state) => state.completeFocusSession
+  )
+  const { toast } = useToast()
+
+  const handleSessionCompletion = useCallback(() => {
+    completeFocusSession()
+    toast({
+      title: "Session Complete!",
+      description: "Great job! Your focus session has been logged and your streak is updated.",
+    })
+    // Reset for next session
+    setIsActive(false)
+    setTimeLeft(FOCUS_DURATION)
+  }, [completeFocusSession, toast])
 
   useEffect(() => {
     let interval: NodeJS.Timeout | null = null
@@ -19,8 +35,7 @@ export function FocusTimer() {
         setTimeLeft((time) => time - 1)
       }, 1000)
     } else if (timeLeft === 0) {
-      setIsActive(false)
-      // Optionally, play a sound or show a notification
+      handleSessionCompletion()
     }
 
     return () => {
@@ -28,7 +43,7 @@ export function FocusTimer() {
         clearInterval(interval)
       }
     }
-  }, [isActive, timeLeft])
+  }, [isActive, timeLeft, handleSessionCompletion])
 
   const toggleTimer = () => {
     setIsActive(!isActive)

@@ -4,7 +4,7 @@ import { create, useStore } from "zustand"
 import { createContext, useContext, useRef, type ReactNode } from "react"
 import type { StoreApi } from "zustand"
 import { persist } from "zustand/middleware"
-import * as React from "react"
+import { isToday, isYesterday, formatISO } from "date-fns"
 
 export const exams = {
   JEE: ["Physics", "Chemistry", "Math"],
@@ -27,20 +27,66 @@ interface DashboardState {
   setExam: (exam: string) => void
   grades: { [key: string]: number }
   setGrades: (grades: { [key: string]: number }) => void
+  streak: number
+  lastSessionDate: string | null
+  checkStreak: () => void
+  completeFocusSession: () => void
+  mockTestScores: number[]
+  addMockTestScore: (score: number) => void
 }
 
 const createDashboardStore = () =>
   create<DashboardState>()(
     persist(
-      (set) => ({
+      (set, get) => ({
         exam: "JEE",
         setExam: (exam) => set({ exam, grades: {} }), // Reset grades when exam changes
         grades: {},
         setGrades: (grades) =>
           set((state) => ({ grades: { ...state.grades, ...grades } })),
+        
+        // Streak Logic
+        streak: 0,
+        lastSessionDate: null,
+        checkStreak: () => {
+          const { lastSessionDate } = get()
+          if (!lastSessionDate) {
+            set({ streak: 0 })
+            return
+          }
+          const lastDate = new Date(lastSessionDate)
+          if (!isToday(lastDate) && !isYesterday(lastDate)) {
+            set({ streak: 0 })
+          }
+        },
+        completeFocusSession: () => {
+          const { lastSessionDate, streak } = get()
+          const today = new Date()
+          const todayISO = formatISO(today, { representation: "date" })
+
+          if (lastSessionDate) {
+            const lastDate = new Date(lastSessionDate)
+            if (!isToday(lastDate)) {
+              if(isYesterday(lastDate)) {
+                set({ streak: streak + 1, lastSessionDate: todayISO })
+              } else {
+                set({ streak: 1, lastSessionDate: todayISO })
+              }
+            }
+          } else {
+            // First session ever
+            set({ streak: 1, lastSessionDate: todayISO })
+          }
+        },
+
+        // Mock Test Logic
+        mockTestScores: [],
+        addMockTestScore: (score) => {
+            set((state) => ({ mockTestScores: [...state.mockTestScores, score]}))
+        }
       }),
       {
-        name: "dashboard-storage", // name of the item in the storage (must be unique)
+        name: "dashboard-storage",
       }
     )
   )

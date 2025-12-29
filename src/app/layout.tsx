@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
-import { SidebarProvider } from '@/components/ui/sidebar';
+import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar';
 import { DashboardStateProvider } from '@/hooks/use-dashboard-state.tsx';
 import { DashboardHeader } from '@/components/dashboard-header';
 import { AppSidebar } from '@/components/app-sidebar';
@@ -28,12 +28,12 @@ export default function RootLayout({
         <FirebaseClientProvider>
           <DashboardStateProvider>
             <SidebarProvider>
-              <div className="flex min-h-screen w-full flex-col bg-muted/40">
+              <div className="flex min-h-screen w-full bg-muted/40">
                 <AppSidebar />
-                <div className="flex flex-col sm:gap-4 sm:py-4 md:pl-14">
+                <SidebarInset>
                   <DashboardHeader />
                   {children}
-                </div>
+                </SidebarInset>
               </div>
             </SidebarProvider>
           </DashboardStateProvider>

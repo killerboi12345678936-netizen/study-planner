@@ -1,0 +1,69 @@
+{
+  "entities": {
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProfile",
+      "type": "object",
+      "description": "Represents a user profile in the CipherShield application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserProfile entity."
+        },
+        "username": {
+          "type": "string",
+          "description": "The username of the user.",
+          "format": "string"
+        },
+        "email": {
+          "type": "string",
+          "description": "The email address of the user.",
+          "format": "email"
+        },
+        "registrationDate": {
+          "type": "string",
+          "description": "The date and time when the user registered.",
+          "format": "date-time"
+        },
+        "lastLogin": {
+          "type": "string",
+          "description": "The date and time of the user's last login.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "username",
+        "email",
+        "registrationDate"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}/profile",
+        "definition": {
+          "entityName": "UserProfile",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Stores user profile information. Document ID is the Firebase Auth UID. Includes user's personal information. This structure is path-based owned, which means access control can be managed by checking if request.auth.uid == userId. No denormalization is needed because authorization depends solely on the user's ID in the path.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The Firebase Auth UID of the user."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to prioritize security and scalability for the CipherShield application, focusing on user authentication and personalized dashboards.  Authorization Independence is achieved by using path-based ownership for user profiles (`/users/{userId}/profile`). This eliminates the need for `get()` calls in security rules to validate ownership.  The structure supports the required QAPs as all profile data is private to the user, making `list` operations unnecessary and preventing unauthorized access.  By keeping user profiles separate and directly under the `users` collection with the document ID matching the Firebase Auth UID, we ensure that only the authenticated user can access their own profile data."
+  }
+}

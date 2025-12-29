@@ -1,0 +1,121 @@
+/**
+ * # Firestore Security Rules: CipherShield
+ *
+ * ## Core Philosophy
+ * This ruleset enforces a strict user-ownership model where a user's data is
+ * completely private and accessible only to them. The security posture is designed
+ * for high-security applications, ensuring that no user can access, list, or
+ * modify another user's information.
+ *
+ * ## Data Structure
+ * All user-specific data is organized hierarchically under the `/users/{userId}`
+ * path, where `{userId}` corresponds to the Firebase Authentication UID.
+ * A user's profile information is stored in a dedicated subcollection:
+ *   - /users/{userId}/profile/{profileId}
+ *
+ * ## Key Security Decisions
+ * - **Strict Ownership**: All access control decisions are based on matching the
+ *   requesting user's `auth.uid` with the `userId` in the document path.
+ * - **No User Listing**: Listing the top-level `/users` collection is explicitly
+ *   disallowed to prevent user enumeration attacks.
+ * - **Path-Based Security**: Authorization relies on the document's path (`/users/{userId}/...`),
+ *   which is efficient and avoids costly `get()` calls to other documents.
+ * - **Explicit Denials**: Parent container documents (e.g., `/users/{userId}`) are
+ *   locked down to prevent them from being used to store arbitrary data. All
+ *   permissions are explicitly defined, defaulting to denial of access.
+ *
+ * ## Denormalization for Authorization
+ * The UserProfile entity includes an `id` field which must match the `{userId}`
+ * from the path upon creation. This creates a strong, verifiable link between
+ * the data and its owner, ensuring relational integrity without needing extra
+ * database reads during rule evaluation. This field is enforced as immutable
+ * on updates.
+ *
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper Functions for Reusable Logic
+
+    /**
+     * Checks if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Validates that the requesting user is the owner of the document based on the path.
+     * @param userId The user ID from the document path (e.g., from /users/{userId}).
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Validates ownership for an existing document, preventing writes to non-existent data.
+     * Used for update and delete operations.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    /**
+     * Validates data for a new UserProfile on creation.
+     * Ensures the creator is the owner and the internal 'id' field matches the user's UID.
+     * This establishes an immutable ownership link within the document itself.
+     */
+    function isValidNewProfile(userId) {
+      return isOwner(userId) && request.resource.data.id == userId;
+    }
+    
+    /**
+     * Validates data for a UserProfile on update.
+     * Ensures the internal 'id' field cannot be changed, preserving the ownership link.
+     */
+    function isUpdatingOwnProfile(userId) {
+      // The `id` field linking the profile to the user must be immutable.
+      let isIdUnchanged = request.resource.data.id == resource.data.id;
+      
+      return isExistingOwner(userId) && isIdUnchanged;
+    }
+
+    /**
+     * @description Rules for the user container document. This document should not hold
+     *              data itself but acts as a parent for subcollections. All direct
+     *              operations are denied for security.
+     * @path        /users/{userId}
+     * @allow       (none) No operations are permitted.
+     * @deny        (create) A user attempting to write data to /users/user123.
+     * @principle   Prevents storage of arbitrary data in parent container documents.
+     */
+    match /users/{userId} {
+      allow get: if false;
+      allow list: if false;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    /**
+     * @description Rules for a user's profile documents. These rules ensure that only the
+     *              authenticated owner of the profile can perform any operation on their
+     *              own profile data.
+     * @path        /users/{userId}/profile/{profileId}
+     * @allow       (create) A new user (auth.uid='user123') can create their profile document
+     *                       at /users/user123/profile/main_profile.
+     * @deny        (get) An authenticated user (auth.uid='user456') is denied access to read
+     *                    the profile at /users/user123/profile/main_profile.
+     * @principle   Restricts access to a user's own data tree and validates relational
+     *              integrity on creation and updates.
+     */
+    match /users/{userId}/profile/{profileId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isValidNewProfile(userId);
+      allow update: if isUpdatingOwnProfile(userId);
+      allow delete: if isExistingOwner(userId);
+    }
+  }
+}

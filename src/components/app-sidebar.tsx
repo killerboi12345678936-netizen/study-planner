@@ -27,13 +27,14 @@ import {
 } from "lucide-react"
 import { useDashboardState, exams } from "@/hooks/use-dashboard-state.tsx"
 import { useAuth } from "@/firebase"
-import { useRouter } from "next/navigation"
+import { useRouter, usePathname } from "next/navigation"
 
 export function AppSidebar() {
   const exam = useDashboardState((state) => state.exam)
   const setExam = useDashboardState((state) => state.setExam)
   const auth = useAuth()
   const router = useRouter()
+  const pathname = usePathname()
 
   const handleLogout = async () => {
     if (auth) {
@@ -71,7 +72,7 @@ export function AppSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <Link href="/dashboard">
-              <SidebarMenuButton tooltip="Dashboard" isActive={router.pathname === "/dashboard"}>
+              <SidebarMenuButton tooltip="Dashboard" isActive={pathname === "/dashboard"}>
                 <Home />
                 <span>Dashboard</span>
               </SidebarMenuButton>
@@ -79,7 +80,7 @@ export function AppSidebar() {
           </SidebarMenuItem>
            <SidebarMenuItem>
             <Link href="/planner">
-              <SidebarMenuButton tooltip="Planner" isActive={router.pathname === "/planner"}>
+              <SidebarMenuButton tooltip="AI Planner" isActive={pathname === "/planner"}>
                 <CalendarDays />
                 <span>AI Planner</span>
               </SidebarMenuButton>
@@ -92,10 +93,12 @@ export function AppSidebar() {
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem>
-            <SidebarMenuButton tooltip="Weak Topics">
-              <Target />
-              <span>Weak Topics</span>
-            </SidebarMenuButton>
+            <Link href="/weak-topics">
+              <SidebarMenuButton tooltip="Weak Topics" isActive={pathname === "/weak-topics"}>
+                <Target />
+                <span>Weak Topics</span>
+              </SidebarMenuButton>
+            </Link>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarContent>

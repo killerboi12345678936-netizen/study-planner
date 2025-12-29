@@ -68,6 +68,8 @@ const timeOptions = Array.from({ length: 18 }, (_, i) => {
 
 export default function PlannerPage() {
   const exam = useDashboardState((state) => state.exam)
+  const grades = useDashboardState((state) => state.grades)
+  const setGrades = useDashboardState((state) => state.setGrades)
   const [isLoading, setIsLoading] = useState(false)
   const [plan, setPlan] = useState<PlannerOutput | null>(null)
   
@@ -78,7 +80,7 @@ export default function PlannerPage() {
     defaultValues: {
       subjects: subjectsForExam.map((subject) => ({
         name: subject,
-        grade: 70,
+        grade: grades[subject] || 70,
       })),
       schoolHours: {
         start: "9:00 AM",
@@ -98,14 +100,22 @@ export default function PlannerPage() {
     const newSubjects = exams[exam as keyof typeof exams] || [];
     methods.reset({
       ...methods.getValues(),
-      subjects: newSubjects.map(subject => ({ name: subject, grade: 70 })),
+      subjects: newSubjects.map(subject => ({ name: subject, grade: grades[subject] || 70 })),
     });
-  }, [exam, methods]);
+  }, [exam, methods, grades]);
 
 
   const onSubmit = async (data: FormData) => {
     setIsLoading(true)
     setPlan(null)
+    
+    // Update the global state with the new grades
+    const newGrades: { [key: string]: number } = {};
+    data.subjects.forEach(subject => {
+        newGrades[subject.name] = subject.grade;
+    });
+    setGrades(newGrades);
+
     try {
       const result = await generatePlan(data)
       setPlan(result)

@@ -7,12 +7,10 @@ import {
   Target,
   LineChart,
   PieChart,
-  CheckCircle,
   PlusCircle,
   BookOpen,
   BedDouble,
   Cog,
-  Menu,
   Timer,
 } from "lucide-react"
 import Link from "next/link"
@@ -33,7 +31,6 @@ import {
   Cell,
 } from "recharts"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
 
 import { StudyCard, QuickActionButton } from "@/components/dashboard-components"
 import { exams, useDashboardState } from "@/hooks/use-dashboard-state"
@@ -60,6 +57,7 @@ const COLORS = ["#0088FE", "#00C49F", "#FFBB28"]
 export default function DashboardPage() {
   const { user, loading } = useUser()
   const exam = useDashboardState((state) => state.exam)
+  const grades = useDashboardState((state) => state.grades)
   const { setOpenMobile } = useSidebar()
 
   useEffect(() => {
@@ -93,13 +91,13 @@ export default function DashboardPage() {
 
       {/* Row 1: Progress Cards */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-        {subjects.map((subject, index) => (
+        {subjects.map((subject) => (
           <StudyCard
             key={subject}
             title={subject}
-            progress={45 + index * 10}
+            progress={grades[subject] || 0}
             icon={<Book className="h-4 w-4 text-muted-foreground" />}
-            footerText="Syllabus Coverage"
+            footerText="Avg. Score"
           />
         ))}
         <StudyCard

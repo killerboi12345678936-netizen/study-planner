@@ -1,11 +1,15 @@
-import type {Metadata} from 'next';
+import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
+import { SidebarProvider } from '@/components/ui/sidebar';
+import { DashboardStateProvider } from '@/hooks/use-dashboard-state';
+import { DashboardHeader } from '@/components/dashboard-header';
+import { AppSidebar } from '@/components/app-sidebar';
 
 export const metadata: Metadata = {
-  title: 'CipherShield',
-  description: 'Secure User Authentication',
+  title: 'StudyDash',
+  description: 'Your personal study companion',
 };
 
 export default function RootLayout({
@@ -18,11 +22,21 @@ export default function RootLayout({
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Inter&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
       </head>
       <body className="font-body antialiased">
         <FirebaseClientProvider>
-          {children}
+          <DashboardStateProvider>
+            <SidebarProvider>
+              <div className="flex min-h-screen w-full flex-col bg-muted/40">
+                <AppSidebar />
+                <div className="flex flex-col sm:gap-4 sm:py-4 sm:pl-14">
+                  <DashboardHeader />
+                  {children}
+                </div>
+              </div>
+            </SidebarProvider>
+          </DashboardStateProvider>
         </FirebaseClientProvider>
         <Toaster />
       </body>

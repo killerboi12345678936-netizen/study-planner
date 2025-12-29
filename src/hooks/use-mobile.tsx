@@ -3,17 +3,27 @@ import * as React from "react"
 const MOBILE_BREAKPOINT = 768
 
 export function useIsMobile() {
-  const [isMobile, setIsMobile] = React.useState<boolean | undefined>(undefined)
+  // Default to `false` on the server, and `undefined` on the client until mounted.
+  // This helps prevent hydration mismatches.
+  const [isMobile, setIsMobile] = React.useState<boolean>(false)
 
   React.useEffect(() => {
-    const mql = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT - 1}px)`)
-    const onChange = () => {
-      setIsMobile(window.innerWidth < MOBILE_BREAKPOINT)
-    }
-    mql.addEventListener("change", onChange)
-    setIsMobile(window.innerWidth < MOBILE_BREAKPOINT)
-    return () => mql.removeEventListener("change", onChange)
-  }, [])
+    // This code now runs only on the client.
+    const checkIsMobile = () => window.innerWidth < MOBILE_BREAKPOINT;
+    
+    // Set the initial value on mount
+    setIsMobile(checkIsMobile());
 
-  return !!isMobile
+    const mql = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT - 1}px)`)
+    
+    const onChange = () => {
+      setIsMobile(checkIsMobile())
+    }
+
+    mql.addEventListener("change", onChange)
+    
+    return () => mql.removeEventListener("change", onChange)
+  }, []) // Empty dependency array ensures this runs once on mount.
+
+  return isMobile
 }

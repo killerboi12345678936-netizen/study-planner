@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState, useEffect } from "react"
@@ -51,9 +52,7 @@ const formSchema = z.object({
     start: z.string().min(1, "Required"),
     end: z.string().min(1, "Required"),
   }),
-  syllabus: z
-    .string()
-    .min(50, "Please provide a reasonably detailed syllabus."),
+  syllabus: z.string(),
 })
 
 type FormData = z.infer<typeof formSchema>

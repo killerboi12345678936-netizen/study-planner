@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState } from "react"
@@ -35,9 +36,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 
 const formSchema = z.object({
   subject: z.string().min(1, "Please select a subject."),
-  syllabus: z
-    .string()
-    .min(50, "Please provide a reasonably detailed syllabus."),
+  syllabus: z.string(),
   numQuestions: z.coerce.number().min(5).max(20).default(10),
 })
 

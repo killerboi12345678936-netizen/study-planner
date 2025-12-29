@@ -9,7 +9,7 @@ export const exams = {
   NEET: ["Physics", "Chemistry", "Biology"],
   SSC: ["English", "Math", "Science", "Social"],
   "12th Board": ["English", "Physics", "Chemistry", "Math", "Computer Sci"],
-  "10th Board": ["English", "Math", "Science", "Social", "2nd Language"],
+  "10th Board": ["First Language", "Second Language", "English", "Math", "Physical Science", "Biological Science", "Social Studies"],
 }
 
 interface DashboardState {

@@ -37,8 +37,8 @@ interface DashboardState {
   lastSessionDate: string | null
   checkStreak: () => void
   completeFocusSession: (durationInSeconds: number) => void
-  mockTestScores: number[]
-  addMockTestScore: (score: number) => void
+  mockTestScores: { [subject: string]: number[] }
+  addMockTestScore: (subject: string, score: number) => void
   studyHistory: Record<string, number> // Stores hours studied per day 'YYYY-MM-DD': hours
   getWeeklyStudyData: () => { name: string; hours: number }[]
 }
@@ -117,9 +117,17 @@ const createDashboardStore = () =>
         },
 
         // Mock Test Logic
-        mockTestScores: [],
-        addMockTestScore: (score) => {
-          set((state) => ({ mockTestScores: [...state.mockTestScores, score] }))
+        mockTestScores: {},
+        addMockTestScore: (subject, score) => {
+          set((state) => {
+            const existingScores = state.mockTestScores[subject] || []
+            return {
+              mockTestScores: {
+                ...state.mockTestScores,
+                [subject]: [...existingScores, score],
+              },
+            }
+          })
         },
       }),
       {

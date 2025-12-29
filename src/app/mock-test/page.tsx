@@ -99,7 +99,7 @@ export default function MockTestPage() {
       (correctAnswers / testData.questions.length) * 100
     )
     setScore(calculatedScore)
-    addMockTestScore(calculatedScore)
+    addMockTestScore(testData.subject, calculatedScore)
     setSubmitted(true)
   }
 

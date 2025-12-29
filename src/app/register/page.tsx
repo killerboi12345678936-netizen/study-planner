@@ -56,7 +56,7 @@ export default function RegisterPage() {
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <CardTitle className="text-3xl font-bold">Create an Account</CardTitle>
-          <CardDescription>Join CipherShield today to secure your digital life.</CardDescription>
+          <CardDescription>Join StudyDash today to accelerate your learning.</CardDescription>
         </CardHeader>
         <CardContent>
           {errorMessage && (

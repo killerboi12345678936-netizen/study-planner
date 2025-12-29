@@ -1,6 +1,6 @@
 "use client"
 
-import { create } from "zustand"
+import { create, useStore } from "zustand"
 import { createContext, useContext, useRef, type ReactNode } from "react"
 import type { StoreApi } from "zustand"
 import { persist } from "zustand/middleware"
@@ -11,7 +11,15 @@ export const exams = {
   NEET: ["Physics", "Chemistry", "Biology"],
   SSC: ["English", "Math", "Science", "Social"],
   "12th Board": ["English", "Physics", "Chemistry", "Math", "Computer Sci"],
-  "10th Board": ["First Language", "Second Language", "English", "Math", "Physical Science", "Biological Science", "Social Studies"],
+  "10th Board": [
+    "First Language",
+    "Second Language",
+    "English",
+    "Math",
+    "Physical Science",
+    "Biological Science",
+    "Social Studies",
+  ],
 }
 
 interface DashboardState {
@@ -28,7 +36,8 @@ const createDashboardStore = () =>
         exam: "JEE",
         setExam: (exam) => set({ exam, grades: {} }), // Reset grades when exam changes
         grades: {},
-        setGrades: (grades) => set((state) => ({ grades: {...state.grades, ...grades} })),
+        setGrades: (grades) =>
+          set((state) => ({ grades: { ...state.grades, ...grades } })),
       }),
       {
         name: "dashboard-storage", // name of the item in the storage (must be unique)
@@ -67,27 +76,5 @@ export const useDashboardState = <T,>(
     )
   }
 
-  // Zustand's useStore hook is deprecated, we should directly use the store's selector.
-  // We need to use `useSyncExternalStore` for concurrent rendering safety.
-  // However, `zustand`'s `useStore` already handles this. Since we are using an older pattern,
-  // we will stick to it for now but this is a note for future refactor.
-  // The correct way with modern zustand would be:
-  // import { useStore } from 'zustand'
-  // const value = useStore(dashboardStateStore, selector)
-
-  const store = useContext(DashboardStateContext)
-  if (!store) throw new Error("Missing DashboardStateContext.Provider in the tree")
-  
-  // This is a simplified version of what `useStore` does.
-  // For a production app, you'd use `useSyncExternalStore` from React.
-  const [value, setValue] = React.useState(() => selector(store.getState()))
-  React.useEffect(() => {
-    const unsubscribe = store.subscribe(
-      () => setValue(selector(store.getState()))
-    )
-    return unsubscribe
-  }, [store, selector])
-
-
-  return value
+  return useStore(dashboardStateStore, selector)
 }

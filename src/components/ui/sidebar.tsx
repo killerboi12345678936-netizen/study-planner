@@ -67,7 +67,8 @@ const SidebarProvider = React.forwardRef<
     },
     ref
   ) => {
-    const isMobile = useIsMobile()
+    const isMobileFromHook = useIsMobile()
+    const [isMobile, setIsMobile] = React.useState(false);
     const [openMobile, setOpenMobile] = React.useState(false)
 
     // This is the internal state of the sidebar.
@@ -88,6 +89,12 @@ const SidebarProvider = React.forwardRef<
       },
       [setOpenProp, open]
     )
+
+    // Defer mobile check to client-side only to avoid hydration mismatch
+    React.useEffect(() => {
+        setIsMobile(isMobileFromHook);
+    }, [isMobileFromHook]);
+
 
     // Helper to toggle the sidebar.
     const toggleSidebar = React.useCallback(() => {

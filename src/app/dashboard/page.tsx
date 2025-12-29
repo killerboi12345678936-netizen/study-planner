@@ -18,7 +18,6 @@ import { useUser } from "@/firebase"
 import { redirect } from "next/navigation"
 import { useEffect, useMemo } from "react"
 import {
-  ResponsiveContainer,
   LineChart as RechartsLineChart,
   CartesianGrid,
   XAxis,
@@ -35,6 +34,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { StudyCard, QuickActionButton } from "@/components/dashboard-components"
 import { exams, useDashboardState } from "@/hooks/use-dashboard-state"
 import { useSidebar } from "@/components/ui/sidebar"
+import { StableChartContainer } from "@/components/stable-chart-container"
 
 const COLORS = ["#0088FE", "#00C49F", "#FFBB28", "#FF8042", "#A28bF4", "#F4A28B", "#8BF4A2"];
 
@@ -201,7 +201,7 @@ export default function DashboardPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <ResponsiveContainer width="100%" height={300}>
+            <StableChartContainer>
               <RechartsLineChart data={studyData}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="name" />
@@ -221,7 +221,7 @@ export default function DashboardPage() {
                   activeDot={{ r: 8 }}
                 />
               </RechartsLineChart>
-            </ResponsiveContainer>
+            </StableChartContainer>
           </CardContent>
         </Card>
         <Card>
@@ -231,7 +231,7 @@ export default function DashboardPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <ResponsiveContainer width="100%" height={300}>
+            <StableChartContainer>
               <RechartsPieChart>
                 <Pie
                   data={subjectAllocation}
@@ -259,7 +259,7 @@ export default function DashboardPage() {
                   }}
                 />
               </RechartsPieChart>
-            </ResponsiveContainer>
+            </StableChartContainer>
           </CardContent>
         </Card>
       </div>

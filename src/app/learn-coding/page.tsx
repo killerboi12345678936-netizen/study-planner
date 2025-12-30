@@ -16,7 +16,10 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
-import { Code2 } from 'lucide-react';
+import { Code2, Loader2 } from 'lucide-react';
+import { generateCodingLesson, type CodingLessonOutput } from '@/ai/flows/coding-tutor';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+
 
 const languages = [
   'JavaScript',
@@ -25,23 +28,31 @@ const languages = [
   'C++',
   'TypeScript',
   'Go',
+  'HTML',
+  'CSS'
 ];
 
 export default function LearnCodingPage() {
   const [selectedLanguage, setSelectedLanguage] = useState('');
-  const [generatedContent, setGeneratedContent] = useState('');
+  const [generatedContent, setGeneratedContent] = useState<CodingLessonOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleStartLearning = () => {
+  const handleStartLearning = async () => {
     if (!selectedLanguage) return;
     setIsLoading(true);
-    // In a real scenario, you would call an AI flow here.
-    setTimeout(() => {
-      setGeneratedContent(
-        `Here is a basic "Hello, World!" example in ${selectedLanguage}:\n\n// Add ${selectedLanguage} code here...`
-      );
-      setIsLoading(false);
-    }, 1500);
+    setError(null);
+    setGeneratedContent(null);
+    
+    try {
+      const result = await generateCodingLesson({ language: selectedLanguage, topic: 'Hello World' });
+      setGeneratedContent(result);
+    } catch (err) {
+        console.error("Failed to generate coding lesson:", err);
+        setError("Sorry, I couldn't generate a lesson for that language. Please try again.");
+    } finally {
+        setIsLoading(false);
+    }
   };
 
   return (
@@ -51,7 +62,7 @@ export default function LearnCodingPage() {
           <CardTitle>Learn to Code with AI</CardTitle>
           <CardDescription>
             Select a programming language to get started with a personalized
-            learning path.
+            "Hello, World!" lesson.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -67,33 +78,58 @@ export default function LearnCodingPage() {
               ))}
             </SelectContent>
           </Select>
+           {error && (
+              <Alert variant="destructive">
+                  <AlertDescription>{error}</AlertDescription>
+              </Alert>
+          )}
           <Button
             onClick={handleStartLearning}
             disabled={!selectedLanguage || isLoading}
             className="w-full"
           >
-            {isLoading ? 'Generating...' : 'Start Learning'}
+            {isLoading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Generating...</> : 'Start Learning'}
           </Button>
         </CardContent>
       </Card>
+      
+      {isLoading && (
+        <Card className="mx-auto w-full max-w-3xl">
+           <CardContent className="p-6">
+              <div className="flex items-center justify-center space-x-2">
+                  <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                  <p className="text-muted-foreground">Your personalized lesson is being generated...</p>
+              </div>
+          </CardContent>
+        </Card>
+      )}
 
-      {(isLoading || generatedContent) && (
+      {generatedContent && (
         <Card className="mx-auto w-full max-w-3xl">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Code2 /> Your First Lesson: {selectedLanguage}
+              <Code2 /> Your First Lesson: {generatedContent.language} - {generatedContent.topic}
             </CardTitle>
           </CardHeader>
-          <CardContent>
-            {isLoading ? (
-              <p>Your personalized lesson is being generated...</p>
-            ) : (
-              <div className="prose prose-sm dark:prose-invert max-w-none">
-                <pre className="rounded-md bg-muted p-4">
-                  <code>{generatedContent}</code>
+          <CardContent className="prose prose-sm dark:prose-invert max-w-none space-y-6">
+              <div>
+                <h3>Explanation</h3>
+                <p>{generatedContent.explanation}</p>
+              </div>
+
+              <div>
+                <h3>Code Example</h3>
+                <pre className="rounded-md bg-muted p-4 text-sm">
+                  <code>{generatedContent.codeExample}</code>
                 </pre>
               </div>
-            )}
+
+              <Alert>
+                  <AlertTitle className="font-semibold">Practice Exercise</AlertTitle>
+                  <AlertDescription>
+                      <p>{generatedContent.practiceExercise}</p>
+                  </AlertDescription>
+              </Alert>
           </CardContent>
         </Card>
       )}

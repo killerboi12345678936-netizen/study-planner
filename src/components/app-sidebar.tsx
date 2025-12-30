@@ -25,6 +25,7 @@ import {
   BookOpen,
   HeartPulse,
   BrainCircuit,
+  Code,
 } from "lucide-react"
 import { useDashboardState, exams } from "@/hooks/use-dashboard-state.tsx"
 import { useAuth } from "@/firebase"
@@ -160,6 +161,17 @@ export function AppSidebar() {
               <SidebarMenuButton tooltip="Habits" isActive={pathname === "/habits"}>
                 <HeartPulse />
                 <span>Habits</span>
+              </SidebarMenuButton>
+            </Link>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <Link href="/learn-coding">
+              <SidebarMenuButton
+                tooltip="Learn Coding"
+                isActive={pathname === "/learn-coding"}
+              >
+                <Code />
+                <span>Learn Coding</span>
               </SidebarMenuButton>
             </Link>
           </SidebarMenuItem>

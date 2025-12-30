@@ -31,6 +31,7 @@ const languages = [
   'C++',
   'TypeScript',
   'Go',
+  'Lua',
 ];
 
 export default function LearnCodingPage() {

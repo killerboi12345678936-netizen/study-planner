@@ -30,6 +30,16 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  experimental: {
+    serverComponentsExternalPackages: ['@genkit-ai/google-genai'],
+    outputFileTracingExcludes: {
+      '*': [
+        './.genkit',
+        './node_modules/@genkit-ai/google-genai/plugin.js',
+        './node_modules/@genkit-ai/google-genai/plugin.js.map',
+      ],
+    },
+  },
 };
 
 export default nextConfig;
